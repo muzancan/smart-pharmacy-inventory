@@ -1071,3 +1071,16 @@ html[data-theme="dark"] .inv-notice{background:#19372a;color:#b7e3c8}
 html[data-theme="dark"] .inv-error{background:#3a211e;color:#ffc1b8}
 html[data-theme="dark"] .inv-empty span,html[data-theme="dark"] .inv-panel td small{color:#9aafa3}
 html[data-theme="dark"] .theme-toggle{min-height:36px}
+
+/* Interactive fox mascot — authenticated workspace companion */
+.page-mascot-dock{position:fixed;z-index:45;right:clamp(10px,2vw,28px);bottom:clamp(10px,2vh,24px);width:clamp(112px,10vw,154px);display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;filter:drop-shadow(0 8px 18px rgba(20,34,26,.12))}
+.page-mascot-fox{display:block;width:100%;aspect-ratio:1;border:0;border-radius:24px;background-color:transparent;background-image:url("https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/0992446b-d8ae-4de6-ba5a-28b7b1418390.webp");background-size:300% 300%;background-position:50% 50%;background-repeat:no-repeat;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;transform-origin:50% 80%;transition:filter .2s ease}
+.page-mascot-fox:hover{filter:brightness(1.035)}
+.page-mascot-fox.is-reacting{background-image:url("https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/e3691ba0-88a5-4bf7-b45c-baf80052817d.webp")}
+.page-mascot-fox.is-poked{animation:page-mascot-poke 420ms cubic-bezier(.3,1.6,.5,1)}
+.page-mascot-fox:focus-visible{outline:2px solid var(--brand-primary,#07866f);outline-offset:-16px}
+.page-mascot-hint{max-width:100%;padding:6px 10px;border:1px solid var(--border-subtle,#dce7e0);border-radius:999px;background:var(--surface,#fff);color:var(--text-secondary,#60756a);font:500 10px/1.25 "Noto Sans",system-ui,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 4px 14px rgba(15,35,25,.08)}
+@keyframes page-mascot-poke{0%{transform:scale(1)}30%{transform:scale(1.06,.94)}60%{transform:scale(.98,1.03)}100%{transform:scale(1)}}
+html[data-theme="dark"] .page-mascot-hint{background:#17231e;border-color:#35483d;color:#c5d8cd}
+@media(max-width:760px){.page-mascot-dock{right:8px;bottom:8px;width:clamp(92px,25vw,118px)}.page-mascot-hint{font-size:9px;padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){.page-mascot-fox.is-poked{animation:none}.page-mascot-fox{transition:none}}
