@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Activity, ArrowRight, Eye, EyeOff, HeartPulse, LockKeyhole, Mail, Package2, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Lightbulb, Package2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
+  const [lightOn, setLightOn] = useState(false);
   const [email, setEmail] = useState("pratama.apn@gmail.com");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -29,36 +30,93 @@ export default function LoginPage() {
     router.refresh();
   }
 
+  const toggleLight = () => {
+    setLightOn((value) => !value);
+    setError("");
+  };
+
   return (
-    <main className="login-shell">
-      <div className="login-art">
-        <div className="art-top"><div className="brand-mark"><Package2 /></div><span>SMART PHARMACY <b>INVENTORY</b></span></div>
-        <div className="art-copy">
-          <div className="eyebrow"><i /> DIGITAL PHARMACY OPERATIONS</div>
-          <h1>Persediaan terkendali.<br /><em>Pelayanan lebih pasti.</em></h1>
-          <p>Kelola obat dan BMHP dalam satu ruang kerja yang terintegrasi, akurat, dan mudah digunakan.</p>
-          <div className="feature-pills"><span><ShieldCheck /> Audit trail</span><span><Activity /> Stok real-time</span><span><HeartPulse /> FEFO ready</span></div>
-        </div>
-        <div className="art-footer"><span>UPTD PUSKESMAS SENAYANG</span><span>© 2026 · SMART PHARMACY</span></div>
+    <main className={`lamp-login ${lightOn ? "is-lit" : "is-dark"}`}>
+      <motion.div className="room-glow" animate={{ opacity: lightOn ? 1 : 0 }} transition={{ duration: 1.05, ease: "easeInOut" }} />
+      <div className="lamp-brand">
+        <div className="lamp-brand-mark"><Package2 size={19} /></div>
+        <div><b>SENAPHARM</b><span>UPTD PUSKESMAS SENAYANG</span></div>
       </div>
-      <section className="login-panel">
-        <motion.div className="login-card" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5 }}>
-          <div className="mobile-brand"><div className="brand-mark"><Package2 /></div> SMART PHARMACY INVENTORY</div>
-          <div className="welcome-tag">SELAMAT DATANG KEMBALI</div>
-          <h2>Masuk ke akun Anda</h2>
-          <p className="muted">Gunakan akun terdaftar untuk melanjutkan ke ruang kerja.</p>
-          <form onSubmit={signIn}>
-            <label>Email</label>
-            <div className="field"><Mail /><input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="nama@instansi.go.id" /></div>
-            <div className="label-row"><label>Password</label><Link className="text-button" href="/forgot-password">Lupa password?</Link></div>
-            <div className="field"><LockKeyhole /><input type={show ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} required placeholder="Masukkan password" /><button type="button" className="icon-button" onClick={() => setShow(!show)}>{show ? <EyeOff /> : <Eye />}</button></div>
-            {error && <div className="error-box">{error}</div>}
-            <button className="submit-button" disabled={loading}>{loading ? "Memverifikasi..." : "Masuk ke Dashboard"} <ArrowRight /></button>
-          </form>
-          <div className="secure-note"><ShieldCheck /> Login aman dengan Supabase Authentication</div>
-          <div className="login-bottom">Butuh akses? Hubungi administrator fasilitas Anda.</div>
-        </motion.div>
-      </section>
+
+      <div className="lamp-stage">
+        <section className="lamp-scene" aria-label="Lampu dan sakelar">
+          <div className="scene-caption">
+            <span className="scene-kicker">SMART PHARMACY INVENTORY</span>
+            <h1>Persediaan terkendali.<br /><em>Pelayanan lebih pasti.</em></h1>
+            <p>Ruang kerja farmasi digital UPTD Puskesmas Senayang.</p>
+          </div>
+          <motion.div className="lamp-beam" animate={{ opacity: lightOn ? .95 : 0, scaleY: lightOn ? 1 : .72 }} transition={{ duration: .95, ease: [0.22, 1, .36, 1] }} />
+          <motion.div className="floor-glow" animate={{ opacity: lightOn ? .85 : 0, scale: lightOn ? 1 : .7 }} transition={{ duration: .9 }} />
+          <div className="floor-line" />
+          <div className={`floor-lamp ${lightOn ? "lamp-is-on" : "lamp-is-off"}`}>
+            <motion.div className="lamp-shade" animate={{ filter: lightOn ? "brightness(1.35) drop-shadow(0 0 42px rgba(255,190,105,.9))" : "brightness(.30) drop-shadow(0 0 2px rgba(255,190,105,.08))" }} transition={{ duration: .75 }}>
+              <span />
+            </motion.div>
+            <div className="lamp-neck" />
+            <div className="lamp-joint" />
+            <div className="lamp-pole" />
+            <div className="lamp-switch-wire" />
+            <motion.button
+              type="button"
+              className="lamp-pull"
+              onClick={toggleLight}
+              aria-label={lightOn ? "Tarik sakelar untuk mematikan lampu" : "Tarik sakelar untuk menyalakan lampu"}
+              aria-pressed={lightOn}
+              whileTap={{ scale: .82, y: 5 }}
+              animate={{ y: lightOn ? 3 : 0 }}
+              transition={{ type: "spring", stiffness: 260, damping: 18 }}
+              title={lightOn ? "Matikan lampu" : "Nyalakan lampu"}
+            ><span /></motion.button>
+            <div className="lamp-base" />
+          </div>
+          <div className="lamp-instruction">
+            <span className={lightOn ? "instruction-dot active" : "instruction-dot"} />
+            {lightOn ? "LAMPU MENYALA · TARIK KEMBALI UNTUK MEMATIKAN" : "TARIK TALI SAKELAR UNTUK MENYALAKAN LAMPU"}
+          </div>
+        </section>
+
+        <section className={`lamp-form-area ${lightOn ? "form-illuminated" : "form-in-dark"}`} aria-label="Formulir login">
+          <AnimatePresence mode="wait">
+            {lightOn ? (
+              <motion.div key="login-card" className="lamp-login-card"
+                initial={{ opacity: 0, y: 28, scale: .965, filter: "blur(12px)" }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: 18, scale: .985, filter: "blur(10px)" }}
+                transition={{ duration: .72, ease: [0.22, 1, .36, 1] }}>
+                <div className="form-eyebrow">SENAPHARM ACCESS</div>
+                <h2>Selamat datang.<br /><em>Senang melihat Anda kembali.</em></h2>
+                <p className="form-subtitle">Masuk untuk melanjutkan ke ruang kerja farmasi.</p>
+                <form onSubmit={signIn}>
+                  <label htmlFor="login-email">EMAIL</label>
+                  <div className="lamp-field"><Mail size={16} /><input id="login-email" type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required placeholder="nama@instansi.go.id" /></div>
+                  <div className="lamp-label-row"><label htmlFor="login-password">PASSWORD</label><Link href="/forgot-password">Lupa password?</Link></div>
+                  <div className="lamp-field"><LockKeyhole size={16} /><input id="login-password" type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Masukkan password" /><button type="button" className="lamp-eye" onClick={() => setShow(v => !v)} aria-label={show ? "Sembunyikan password" : "Tampilkan password"}>{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>
+                  {error && <div className="lamp-error" role="alert">{error}</div>}
+                  <button className="lamp-submit" disabled={loading}>{loading ? "Memverifikasi..." : "Masuk ke Dashboard"} <span>→</span></button>
+                </form>
+                <div className="lamp-secure"><ShieldCheck size={15} /> Login aman dengan Supabase Authentication</div>
+                <div className="lamp-contact">Butuh akses? Hubungi administrator fasilitas Anda.</div>
+              </motion.div>
+            ) : (
+              <motion.div key="dark-hint" className="dark-hint"
+                initial={{ opacity: 0, filter: "blur(5px)" }}
+                animate={{ opacity: .82, filter: "blur(0px)" }}
+                exit={{ opacity: 0, filter: "blur(5px)" }}
+                transition={{ duration: .45 }}>
+                <Lightbulb size={26} strokeWidth={1.3} />
+                <p>Ruang kerja Anda menunggu.</p>
+                <span>Tarik sakelar lampu untuk membuka akses SENAPHARM.</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+      </div>
+      <footer className="lamp-footer"><span>SMART INVENTORY · BETTER PHARMACY SERVICE</span><span>© 2026 SENAPHARM</span></footer>
     </main>
   );
 }
