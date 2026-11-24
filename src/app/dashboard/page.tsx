@@ -10,7 +10,7 @@ import {
   Bell, CalendarDays, ChevronDown, ChevronRight, ClipboardCheck,
   FileText, Home, LogOut, Menu, Package, PackagePlus, Settings, ShieldCheck,
   TrendingUp, Warehouse, Users, X, LockKeyhole,
-  Construction
+  Construction, PanelLeftClose, PanelLeftOpen
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import UsersAccessPanel from "./UsersAccessPanel";
@@ -40,6 +40,8 @@ export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
   const [active, setActive] = useState("Dashboard");
   const [mobile, setMobile] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [facilityOpen, setFacilityOpen] = useState(false);
   const [busy, setBusy] = useState(true);
 
   useEffect(() => {
@@ -69,15 +71,15 @@ export default function DashboardPage() {
   const ModuleIcon = info?.icon;
 
   return (
-    <div className="app-shell">
+    <div className={collapsed ? "app-shell sidebar-collapsed" : "app-shell"}>
       <motion.aside initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.42, ease: "easeOut" }} className={mobile ? "sidebar mobile-open" : "sidebar"}>
         <div className="sidebar-brand">
           <div className="brand-mark"><Package /></div>
           <div><b>SMART PHARMACY</b><small>INVENTORY SYSTEM</small></div>
-          <button className="close-menu" onClick={() => setMobile(false)} aria-label="Tutup menu"><X /></button>
+          <button className="collapse-toggle" onClick={() => setCollapsed(v => !v)} aria-label={collapsed ? "Tampilkan navigasi" : "Sembunyikan navigasi"} title={collapsed ? "Tampilkan navigasi" : "Sembunyikan navigasi"}>{collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</button><button className="close-menu" onClick={() => setMobile(false)} aria-label="Tutup menu"><X /></button>
         </div>
-        <div className="facility-switch"><div className="facility-icon">PS</div><div><b>UPTD Puskesmas</b><small>Senayang - Lingga</small></div><ChevronDown /></div>
-        <nav>
+        <button className="facility-switch" onClick={() => setFacilityOpen(v => !v)} aria-expanded={facilityOpen}><div className="facility-icon">PS</div><div><b>UPTD Puskesmas</b><small>Senayang - Lingga</small></div><motion.span animate={{ rotate: facilityOpen ? 180 : 0 }} transition={{ duration: .22 }}><ChevronDown /></motion.span></button>{facilityOpen && <motion.div className="facility-popover" initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }}><b>UPTD Puskesmas Senayang</b><span>Kabupaten Lingga, Kepulauan Riau</span><small>Kode fasilitas: PKM-SENAYANG</small></motion.div>}
+        <nav onWheel={(event) => { event.stopPropagation(); const el = event.currentTarget; const atTop = el.scrollTop <= 0; const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1; if (el.scrollHeight <= el.clientHeight || (event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom)) event.preventDefault(); }}>
           {groups.map(group => <div className="nav-group" key={group.title}>
             <div className="nav-caption">{group.title}</div>
             {group.items.map(([label, Icon]) => <motion.button
@@ -103,7 +105,7 @@ export default function DashboardPage() {
 
       <main className="main-area">
         <header className="topbar">
-          <button className="menu-toggle" onClick={() => setMobile(!mobile)} aria-label="Buka menu"><Menu /></button>
+          <button className="menu-toggle" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setMobile(v => !v); else setCollapsed(v => !v); }} aria-label="Tampilkan atau sembunyikan navigasi" title="Tampilkan / sembunyikan navigasi"><Menu /></button>
           <div className="crumb">Ruang Kerja <ChevronRight /><b>{active}</b></div>
           <div className="top-actions"><div className="system-status"><i /> Sistem aktif</div><button className="top-icon" aria-label="Notifikasi"><Bell /><i /></button><div className="top-avatar">AD</div></div>
         </header>
