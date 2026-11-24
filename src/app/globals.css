@@ -480,3 +480,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .nav-item{padding-block:9px}
   .help-card{padding:11px;margin-bottom:10px}
 }
+
+/* SENAPHARM 3.0 — Phase 2: navigation and workspace alignment */
+.sidebar{position:fixed;inset:0 auto 0 0;height:100dvh;padding:18px 14px 14px;gap:0;border-right:1px solid #e6eeea;background:#fff}
+.sidebar-brand{min-height:54px;padding:2px 8px 18px;flex-shrink:0}
+.sidebar-brand>div:nth-child(2){min-width:0;line-height:1.25}
+.sidebar-brand b{font-size:11px;letter-spacing:.55px;white-space:nowrap}
+.sidebar-brand small{font-size:8px;letter-spacing:1.35px}
+.facility-switch{min-height:52px;margin-bottom:18px;flex-shrink:0}
+.sidebar nav{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 1px 12px;scrollbar-width:thin;scrollbar-color:#dce8e2 transparent}
+.nav-group{margin-bottom:17px}
+.nav-caption{padding:0 10px;margin-bottom:7px;font-size:8px;letter-spacing:1.35px}
+.nav-item{min-height:39px;padding:9px 10px;margin:2px 0;gap:11px;border-radius:9px;font-size:11px}
+.nav-item>svg{width:18px;height:18px;flex:0 0 18px}
+.sidebar-bottom{flex-shrink:0;padding-top:8px;background:#fff}
+.help-card{margin-bottom:11px;padding:12px}
+.profile-row{min-height:48px;padding-top:10px}
+.main-area{min-height:100dvh;display:flex;flex-direction:column}
+.topbar{height:var(--app-topbar-height);min-height:var(--app-topbar-height);flex:0 0 var(--app-topbar-height);padding-inline:var(--app-gutter);gap:16px}
+.crumb{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.top-actions{flex:0 0 auto;gap:16px}
+.page-content{flex:1}
+.page-heading{align-items:center;min-width:0;margin-bottom:24px}
+.page-heading>div{min-width:0;max-width:760px}
+.page-heading h1{font-size:clamp(23px,2vw,29px);line-height:1.2;overflow-wrap:anywhere}
+.page-heading p{max-width:680px;line-height:1.65}
+.primary-action,.secondary-action{min-height:42px;flex:0 0 auto;justify-content:center}
+.module-heading{align-items:center}
+.module-intro{align-items:center}
+.module-intro>div:last-child{min-width:0}
+.module-intro h2{line-height:1.25}
+.module-shortcuts button{min-height:48px;line-height:1.4}
+@media(max-width:1180px){.sidebar{padding-inline:12px}.top-actions{gap:12px}.page-heading{gap:16px}}
+@media(max-width:760px){.sidebar{width:min(286px,calc(100vw - 48px));min-width:0;max-width:calc(100vw - 48px);height:100dvh;padding:16px 13px 12px;box-shadow:18px 0 48px rgba(18,45,36,.14)}.sidebar.mobile-open{z-index:60}.sidebar nav{padding-bottom:18px}.sidebar-bottom{padding-bottom:env(safe-area-inset-bottom)}.main-area{margin-left:0;width:100%;min-height:100dvh}.topbar{height:60px;min-height:60px;flex-basis:60px;padding-inline:14px;gap:8px}.crumb{margin-left:4px;gap:6px;font-size:10px}.top-actions{gap:10px}.page-heading{align-items:flex-start;flex-direction:column;gap:13px}.page-heading>div{width:100%}.page-heading h1{font-size:24px}.primary-action,.secondary-action{width:100%}.module-intro{align-items:flex-start}}
+@media(max-width:380px){.sidebar{width:calc(100vw - 40px);max-width:calc(100vw - 40px)}.topbar{padding-inline:11px}.top-avatar{width:29px;height:29px}.crumb{font-size:9px}.page-content{padding-inline:13px}}
