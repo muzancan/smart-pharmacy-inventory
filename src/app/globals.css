@@ -305,3 +305,54 @@
 .lamp-pull{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none!important;will-change:transform}
 .lamp-pull.is-dragging{cursor:grabbing;transition:none!important;box-shadow:0 3px 18px #000a,0 0 0 4px rgba(255,190,120,.12)}
 .lamp-pull span{pointer-events:none}
+
+/* Typography refinement: accessible, balanced SENAPHARM login */
+.lamp-brand b{font-size:14px;letter-spacing:1.8px}
+.lamp-brand span{font-size:9px;letter-spacing:1.55px}
+.scene-kicker{font-size:10px;letter-spacing:2.1px}
+.scene-caption h1{font-size:clamp(38px,3.55vw,49px);line-height:1.12;letter-spacing:-1.7px}
+.scene-caption p{font-size:14px;line-height:1.7}
+.lamp-instruction{font-size:9px;letter-spacing:1.15px}
+.form-eyebrow{font-size:10px;letter-spacing:2px}
+.lamp-login-card h2{font-size:clamp(29px,2.35vw,34px);line-height:1.13;letter-spacing:-.65px}
+.form-subtitle{font-size:13px;line-height:1.65}
+.lamp-login-card form label{font-size:10px;letter-spacing:1.1px}
+.lamp-field{min-height:54px}
+.lamp-field input{font-size:15px}
+.lamp-label-row a{font-size:11px}
+.lamp-submit{min-height:54px;font-size:13px}
+.lamp-secure{font-size:10.5px;line-height:1.6}
+.lamp-contact{font-size:10.5px;line-height:1.6}
+.dark-hint p{font-size:25px;line-height:1.3}
+.dark-hint span{font-size:12px;line-height:1.6}
+.lamp-footer{font-size:8px;letter-spacing:1px}
+@media(max-width:850px){
+ .scene-caption h1{font-size:clamp(30px,5.2vw,38px)}
+ .scene-caption p{font-size:13px}
+ .lamp-login-card h2{font-size:30px}
+}
+@media(max-width:600px){
+ .lamp-brand b{font-size:12px}
+ .lamp-brand span{font-size:8px}
+ .scene-kicker{font-size:8px;letter-spacing:1.6px}
+ .scene-caption h1{font-size:clamp(25px,6.4vw,30px);line-height:1.15}
+ .scene-caption p{font-size:11.5px;line-height:1.5}
+ .lamp-instruction{font-size:7px;letter-spacing:.65px}
+ .lamp-login-card h2{font-size:27px;line-height:1.16}
+ .form-eyebrow{font-size:9px}
+ .form-subtitle{font-size:13px;line-height:1.55}
+ .lamp-login-card form label{font-size:10px}
+ .lamp-field{min-height:52px}
+ .lamp-field input{font-size:16px}
+ .lamp-label-row a{font-size:11px}
+ .lamp-submit{min-height:52px;font-size:13px}
+ .lamp-secure,.lamp-contact{font-size:10px;line-height:1.55}
+ .dark-hint p{font-size:22px}
+ .dark-hint span{font-size:11px}
+ .lamp-footer{font-size:7px;letter-spacing:.55px}
+}
+@media(max-width:380px){
+ .scene-caption h1{font-size:24px}
+ .lamp-login-card h2{font-size:25px}
+ .lamp-footer{font-size:6.5px}
+}
