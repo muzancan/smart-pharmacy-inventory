@@ -362,3 +362,29 @@
 .lamp-switch-wire path{fill:none;stroke:rgba(231,198,164,.9);stroke-width:1.7;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000)}
 .lamp-switch-wire.cord-dragging path{stroke:rgba(255,218,174,1);stroke-width:2.1;filter:drop-shadow(0 0 4px rgba(255,190,120,.7))}
 .lamp-pull{z-index:5!important}
+
+/* SENAPHARM motion system: GSAP word reveals + Framer Motion surfaces */
+.gsap-word{will-change:transform,opacity;backface-visibility:hidden}
+.page-title{font:800 27px Manrope,sans-serif;letter-spacing:-1px;margin:9px 0 6px;color:var(--ink)}
+.banner-title{font:800 23px Manrope,sans-serif;letter-spacing:-.7px;margin:10px 0;color:#fff}
+.section-title,.panel-title{font:800 14px Manrope,sans-serif;margin:0 0 5px;color:var(--ink)}
+.module-title{margin:5px 0 7px;color:#163b35;font-size:21px;font-weight:700}
+.stat-card,.panel{transform:translateZ(0);will-change:transform,opacity}
+.stat-card{transition:box-shadow .28s ease,border-color .28s ease}
+.stat-card:hover{border-color:#d6eae2;box-shadow:0 16px 34px rgba(16,75,57,.10)}
+.quick-list button{transition:background .22s ease,transform .22s ease,border-color .22s ease}
+.quick-list button:hover{background:#f8fcfa}
+.panel{transition:box-shadow .28s ease,border-color .28s ease}
+.panel:hover{border-color:#dcebe5;box-shadow:0 12px 28px rgba(20,65,50,.055)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+@media(max-width:760px){
+ .page-title{font-size:23px;line-height:1.25}
+ .banner-title{font-size:20px;max-width:280px}
+ .section-title,.panel-title{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .gsap-word{will-change:auto}
+}
