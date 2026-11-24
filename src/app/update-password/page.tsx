@@ -1,12 +1,14 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Package2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function UpdatePasswordPage() {
   const supabase = useMemo(() => createClient(), []);
+  const started = useRef(false);
   const [ready, setReady] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
@@ -15,15 +17,59 @@ export default function UpdatePasswordPage() {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
+    let alive = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" && session) setReady(true);
+      if (!alive) return;
+      if ((event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") && session) {
+        setReady(true);
+        setChecking(false);
+        setError("");
+      }
     });
-    supabase.auth.getSession().then(({ data }) => { if (data.session) setReady(true); });
-    return () => subscription.unsubscribe();
+
+    async function establishRecoverySession() {
+      if (started.current) return;
+      started.current = true;
+      const url = new URL(window.location.href);
+      const code = url.searchParams.get("code");
+
+      if (code) {
+        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+        if (!alive) return;
+        if (error) setError("Tautan pemulihan tidak dapat diverifikasi. Minta tautan pemulihan baru melalui halaman Lupa password.");
+        else if (data.session) setReady(true);
+        setChecking(false);
+        return;
+      }
+
+      // Support legacy implicit-flow recovery links carrying tokens in the URL hash.
+      const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
+      if (hash.get("access_token") && hash.get("refresh_token")) {
+        const { error } = await supabase.auth.setSession({
+          access_token: hash.get("access_token")!,
+          refresh_token: hash.get("refresh_token")!,
+        });
+        if (!alive) return;
+        if (error) setError("Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.");
+        else setReady(true);
+        setChecking(false);
+        return;
+      }
+
+      const { data } = await supabase.auth.getSession();
+      if (!alive) return;
+      if (data.session) setReady(true);
+      else setError("Sesi pemulihan belum terdeteksi. Buka tautan terbaru dari email pemulihan.");
+      setChecking(false);
+    }
+
+    establishRecoverySession();
+    return () => { alive = false; subscription.unsubscribe(); };
   }, [supabase]);
 
   async function updatePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setError(""); setSuccess("");
+    if (!ready) { setError("Sesi pemulihan belum aktif. Minta tautan pemulihan baru."); return; }
     if (password.length < 8) { setError("Password minimal 8 karakter."); return; }
     if (password !== confirm) { setError("Konfirmasi password belum sama."); return; }
     setLoading(true);
@@ -44,11 +90,12 @@ export default function UpdatePasswordPage() {
       <div className="mobile-brand"><div className="brand-mark"><Package2 /></div> SMART PHARMACY INVENTORY</div>
       <div className="welcome-tag">PENGATURAN PASSWORD</div><h2>Password baru</h2>
       <p className="muted">Buat password baru untuk akun Smart Pharmacy Inventory.</p>
-      {!ready && <div className="error-box">Sesi pemulihan belum terdeteksi. Buka tautan terbaru dari email pemulihan. Jika tautan kedaluwarsa, minta tautan baru.</div>}
+      {checking && <div className="secure-note">Memverifikasi tautan pemulihan...</div>}
+      {!ready && !checking && <div className="error-box">{error || "Sesi pemulihan belum terdeteksi. Minta tautan baru."}</div>}
       <form onSubmit={updatePassword}>
         <label>Password baru</label><div className="field"><LockKeyhole /><input type={show?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} placeholder="Minimal 8 karakter" /><button type="button" className="icon-button" onClick={()=>setShow(!show)}>{show?<EyeOff/>:<Eye/>}</button></div>
         <label>Konfirmasi password</label><div className="field"><LockKeyhole /><input type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} required minLength={8} placeholder="Ulangi password baru" /></div>
-        {error && <div className="error-box">{error}</div>}{success && <div className="success-box">{success}</div>}
+        {error && ready && <div className="error-box">{error}</div>}{success && <div className="success-box">{success}</div>}
         <button className="submit-button" disabled={!ready || loading || !!success}>{loading?"Menyimpan...":"Simpan password baru"} <ArrowRight /></button>
       </form>
       <div className="login-bottom"><Link className="text-button" href="/">Kembali ke halaman masuk</Link></div>
