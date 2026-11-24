@@ -110,6 +110,22 @@ export default function DashboardLiveData({ userId }: Props) {
 
   return (
     <section className="command-center">
+      <motion.section className="cc-hero" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5 }}>
+        <div className="cc-hero-copy">
+          <span className="cc-hero-kicker"><span /> SENAPHARM INTELLIGENCE WORKSPACE</span>
+          <h2>Persediaan terkendali.<br /><em>Pelayanan lebih pasti.</em></h2>
+          <p>Pusat kendali persediaan obat dan BMHP UPTD Puskesmas Senayang — ringkas, terukur, dan mudah dipantau.</p>
+          <div className="cc-hero-meta"><span><ShieldCheck /> Data fasilitas terlindungi</span><i /> <span><Activity /> Monitoring persediaan</span></div>
+        </div>
+        <div className="cc-hero-visual" aria-hidden="true">
+          <div className="cc-orbit cc-orbit-one" /><div className="cc-orbit cc-orbit-two" /><div className="cc-orbit cc-orbit-three" />
+          <div className="cc-hero-core"><Package /></div>
+          <div className="cc-float-tag cc-float-top"><ShieldCheck /><span><b>SECURE</b><small>Facility data</small></span></div>
+          <div className="cc-float-tag cc-float-bottom"><Activity /><span><b>INVENTORY</b><small>Live overview</small></span></div>
+          <span className="cc-orbit-node node-a" /><span className="cc-orbit-node node-b" />
+        </div>
+        <div className="cc-hero-index">01 <span>/</span> COMMAND CENTER</div>
+      </motion.section>
       <div className="cc-overview">
         <div className="cc-overview-title">
           <div><span className="cc-eyebrow"><span className="cc-live-dot" /> LIVE INVENTORY OVERVIEW</span><h2>Ringkasan operasional</h2><p>Pantau kondisi persediaan dan pergerakan farmasi dalam satu tampilan.</p></div>
