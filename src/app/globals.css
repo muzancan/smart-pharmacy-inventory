@@ -1084,3 +1084,8 @@ html[data-theme="dark"] .theme-toggle{min-height:36px}
 html[data-theme="dark"] .page-mascot-hint{background:#17231e;border-color:#35483d;color:#c5d8cd}
 @media(max-width:760px){.page-mascot-dock{right:8px;bottom:8px;width:clamp(92px,25vw,118px)}.page-mascot-hint{font-size:9px;padding:5px 8px}}
 @media(prefers-reduced-motion:reduce){.page-mascot-fox.is-poked{animation:none}.page-mascot-fox{transition:none}}
+
+/* Login koi fish — subtle FinSmith-inspired interactive layer, only while lamp is lit */
+.login-fish-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity 1.2s ease}
+.lamp-login.is-lit .login-fish-field{opacity:.9}
+@media(prefers-reduced-motion:reduce){.login-fish-field{display:none}}
