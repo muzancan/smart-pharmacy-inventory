@@ -356,3 +356,9 @@
  .lamp-login-card h2{font-size:25px}
  .lamp-footer{font-size:6.5px}
 }
+
+/* 2D physical pull-cord: follows pointer horizontally and vertically */
+.lamp-switch-wire{position:absolute!important;display:block!important;top:0!important;left:0!important;width:280px!important;height:300px!important;overflow:visible!important;pointer-events:none!important;transform:none!important;border:0!important;filter:none!important;z-index:4!important}
+.lamp-switch-wire path{fill:none;stroke:rgba(231,198,164,.9);stroke-width:1.7;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000)}
+.lamp-switch-wire.cord-dragging path{stroke:rgba(255,218,174,1);stroke-width:2.1;filter:drop-shadow(0 0 4px rgba(255,190,120,.7))}
+.lamp-pull{z-index:5!important}

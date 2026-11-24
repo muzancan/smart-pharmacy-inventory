@@ -10,9 +10,10 @@ import { createClient } from "@/lib/supabase/client";
 export default function LoginPage() {
   const router = useRouter();
   const [lightOn, setLightOn] = useState(false);
-  const [pullDistance, setPullDistance] = useState(0);
+  const [pullOffset, setPullOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
-  const pullStartY = useRef(0);
+  const pullStart = useRef({ x: 0, y: 0 });
+  const pullOrigin = useRef({ x: 0, y: 0 });
   const pullActive = useRef(false);
   const [email, setEmail] = useState("pratama.apn@gmail.com");
   const [password, setPassword] = useState("");
@@ -42,23 +43,28 @@ export default function LoginPage() {
   const handlePullStart = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
     pullActive.current = true;
-    pullStartY.current = e.clientY;
+    pullStart.current = { x: e.clientX, y: e.clientY };
+    pullOrigin.current = pullOffset;
     setIsDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const handlePullMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!pullActive.current) return;
-    const distance = Math.max(0, Math.min(92, e.clientY - pullStartY.current));
-    setPullDistance(distance);
+    const dx = e.clientX - pullStart.current.x;
+    const dy = e.clientY - pullStart.current.y;
+    setPullOffset({
+      x: Math.max(-78, Math.min(78, pullOrigin.current.x + dx)),
+      y: Math.max(-24, Math.min(112, pullOrigin.current.y + dy)),
+    });
   };
 
   const handlePullEnd = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!pullActive.current) return;
     pullActive.current = false;
     setIsDragging(false);
-    if (pullDistance >= 28) toggleLight();
-    setPullDistance(0);
+    if (pullOffset.y >= 28) toggleLight();
+    setPullOffset({ x: 0, y: 0 });
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
 
@@ -87,7 +93,7 @@ export default function LoginPage() {
             <div className="lamp-neck" />
             <div className="lamp-joint" />
             <div className="lamp-pole" />
-            <div className={`lamp-switch-wire ${isDragging ? "cord-dragging" : ""}`} style={{ height: `${91 + pullDistance}px` }} />
+            <svg className={`lamp-switch-wire ${isDragging ? "cord-dragging" : ""}`} viewBox="0 0 280 300" aria-hidden="true"><path d={`M 122 104 C ${122 + pullOffset.x * 0.18} 145, ${145 + pullOffset.x * 0.72} ${170 + pullOffset.y * 0.45}, ${150 + pullOffset.x} ${206 + pullOffset.y}`} /></svg>
             <motion.button
               type="button"
               className={`lamp-pull ${isDragging ? "is-dragging" : ""}`}
@@ -98,7 +104,7 @@ export default function LoginPage() {
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleLight(); } }}
               aria-label={lightOn ? "Tarik dan tahan tali ke bawah untuk mematikan lampu" : "Tarik dan tahan tali ke bawah untuk menyalakan lampu"}
               aria-pressed={lightOn}
-              animate={{ y: pullDistance + (lightOn && !isDragging ? 3 : 0) }}
+              animate={{ x: pullOffset.x, y: pullOffset.y + (lightOn && !isDragging ? 3 : 0) }}
               transition={isDragging ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 20 }}
               title={lightOn ? "Tarik ke bawah untuk mematikan lampu" : "Tarik ke bawah untuk menyalakan lampu"}
               style={{ touchAction: "none" }}
