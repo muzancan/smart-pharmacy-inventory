@@ -734,3 +734,34 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .collapse-toggle{display:none}
  .menu-toggle{display:grid}
 }
+/* SENAPHARM 3.2 — polished, persistent sidebar transitions */
+.sidebar,.main-area{transition:width .32s cubic-bezier(.22,.8,.24,1),margin-left .32s cubic-bezier(.22,.8,.24,1),padding .32s cubic-bezier(.22,.8,.24,1),box-shadow .25s ease}
+.sidebar-brand,.facility-switch,.nav-item,.sidebar-bottom{transition:all .26s cubic-bezier(.22,.8,.24,1)}
+.sidebar-collapsed .sidebar{width:78px;min-width:78px;padding-left:10px;padding-right:10px}
+.sidebar-collapsed .main-area{margin-left:78px;width:calc(100% - 78px)}
+.sidebar-collapsed .sidebar-brand{padding-left:0;padding-right:0;justify-content:center}
+.sidebar-collapsed .sidebar-brand>div:nth-child(2){display:none}
+.sidebar-collapsed .collapse-toggle{position:absolute;right:-3px;top:3px;width:24px;height:24px;z-index:2;background:#fff}
+.sidebar-collapsed .facility-switch{justify-content:center;padding:8px;min-height:48px;margin-bottom:16px}
+.sidebar-collapsed .facility-switch>div:nth-child(2),.sidebar-collapsed .facility-switch>span{display:none}
+.sidebar-collapsed .facility-icon{flex:0 0 35px}
+.sidebar-collapsed .nav-caption,.sidebar-collapsed .nav-label,.sidebar-collapsed .nav-new{display:none}
+.sidebar-collapsed .nav-item{justify-content:center;gap:0;padding:10px 5px;min-height:43px}
+.sidebar-collapsed .nav-icon-wrap{margin:0}
+.sidebar-collapsed .help-card,.sidebar-collapsed .profile-info,.sidebar-collapsed .profile-row>button{display:none}
+.sidebar-collapsed .profile-row{justify-content:center;padding:10px 0 0}
+.sidebar-collapsed .sidebar-bottom{padding-top:9px}
+.sidebar-collapsed .nav-item[title]{position:relative}
+.sidebar-collapsed .nav-item:hover{transform:scale(1.055);box-shadow:0 5px 14px rgba(8,126,104,.09)}
+@media(max-width:760px){
+ .sidebar,.main-area{transition:transform .28s cubic-bezier(.22,.8,.24,1),width .28s ease,margin-left .28s ease}
+ .sidebar-collapsed .sidebar{width:min(286px,calc(100vw - 48px));min-width:0;padding:16px 13px 12px}
+ .sidebar-collapsed .main-area{margin-left:0;width:100%}
+ .sidebar-collapsed .sidebar-brand>div:nth-child(2),.sidebar-collapsed .facility-switch>div:nth-child(2),.sidebar-collapsed .facility-switch>span,.sidebar-collapsed .nav-caption,.sidebar-collapsed .nav-label,.sidebar-collapsed .nav-new,.sidebar-collapsed .help-card,.sidebar-collapsed .profile-info,.sidebar-collapsed .profile-row>button{display:initial}
+ .sidebar-collapsed .sidebar-brand{justify-content:flex-start;padding:2px 8px 22px}
+ .sidebar-collapsed .facility-switch{justify-content:flex-start;padding:11px;min-height:52px}
+ .sidebar-collapsed .nav-item{justify-content:flex-start;gap:11px;padding:9px 10px}
+ .sidebar-collapsed .profile-row{justify-content:flex-start}
+ .collapse-toggle{display:none}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.main-area,.sidebar-brand,.facility-switch,.nav-item,.sidebar-bottom{transition:none!important}}
