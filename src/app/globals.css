@@ -627,3 +627,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 .facility-switch,.facility-switch *{user-select:none}
 
+
+/* Login: preserve SENAPHARM dark theme when browser autofills saved credentials */
+.lamp-field input:-webkit-autofill,
+.lamp-field input:-webkit-autofill:hover,
+.lamp-field input:-webkit-autofill:focus,
+.lamp-field input:-webkit-autofill:active{
+  -webkit-text-fill-color:#f8eee4!important;
+  caret-color:#f8eee4!important;
+  -webkit-box-shadow:0 0 0 1000px #211a17 inset!important;
+  box-shadow:0 0 0 1000px #211a17 inset!important;
+  border-radius:6px!important;
+  transition:background-color 999999s ease-out 0s!important;
+}
+.lamp-field input:autofill{
+  color:#f8eee4!important;
+  background-color:#211a17!important;
+}
+.lamp-field:has(input:-webkit-autofill){background:#211a17!important;border-color:#ffffff24}
+.lamp-field:has(input:-webkit-autofill):focus-within{border-color:#e5ad6b99;box-shadow:0 0 0 4px #e5ad6b16}
