@@ -597,3 +597,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .live-section-head .filter-button{align-self:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.stat-card,.data-panel{transition:none!important}}
+/* SENAPHARM 3.1 - animated navigation */
+.sidebar{isolation:isolate;box-shadow:5px 0 24px rgba(19,61,47,.035)}
+.brand-mark{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease}
+.sidebar-brand:hover .brand-mark{transform:translateY(-2px) rotate(-5deg);box-shadow:0 9px 22px rgba(0,137,108,.2)}
+.facility-switch{transition:background .22s ease,border-color .22s ease,transform .22s ease;cursor:default}
+.facility-switch:hover{background:#f1faf6;border-color:#cfe9de;transform:translateY(-1px)}
+.sidebar nav{padding:2px 2px 14px}
+.nav-group{position:relative;margin-bottom:19px}
+.nav-caption{display:flex;align-items:center;gap:8px;color:#9aaba3;font-weight:800}
+.nav-caption:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#edf2ef,transparent)}
+.nav-item{position:relative;isolation:isolate;width:100%;min-height:42px;display:flex;align-items:center;overflow:hidden;border:1px solid transparent;background:transparent;color:#71847b;cursor:pointer;transition:color .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease}
+.nav-item:before{content:"";position:absolute;inset:5px auto 5px 0;width:3px;border-radius:0 4px 4px 0;background:#079879;transform:scaleY(0);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.nav-item:hover{color:#087e68;background:#f3faf7;border-color:#e6f2ec}
+.nav-item.active{color:#087e68;background:linear-gradient(105deg,#e7f7f0 0%,#f3fbf7 100%);border-color:#d9efe5;box-shadow:0 3px 10px rgba(8,126,104,.055);font-weight:750}
+.nav-item.active:before{transform:scaleY(1)}
+.nav-active-indicator{position:absolute;z-index:-1;inset:0;border-radius:9px;background:linear-gradient(105deg,rgba(224,247,237,.7),rgba(244,251,247,.9))}
+.nav-icon-wrap{width:19px;height:19px;display:grid;place-items:center;flex:0 0 19px}
+.nav-icon-wrap svg{width:18px;height:18px;stroke-width:1.8}
+.nav-label{position:relative;z-index:1;flex:1;text-align:left}
+.nav-new{position:relative;z-index:1}
+.help-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.help-card:hover{transform:translateY(-2px);border-color:#cfe9dd;box-shadow:0 8px 22px rgba(17,88,65,.07)}
+.profile-row{border-top:1px solid #edf2ef}
+.top-icon{transition:transform .22s ease,color .22s ease}
+.top-icon:hover{transform:translateY(-2px);color:#07856c}
+::selection{background:rgba(8,151,120,.18);color:#17483b}
+@media(prefers-reduced-motion:reduce){.sidebar,.nav-item,.brand-mark,.facility-switch,.help-card,.top-icon{transition:none!important;animation:none!important}}

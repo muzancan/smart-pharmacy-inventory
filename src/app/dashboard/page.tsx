@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import type { LucideIcon } from "lucide-react";
@@ -69,7 +70,7 @@ export default function DashboardPage() {
 
   return (
     <div className="app-shell">
-      <aside className={mobile ? "sidebar mobile-open" : "sidebar"}>
+      <motion.aside initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.42, ease: "easeOut" }} className={mobile ? "sidebar mobile-open" : "sidebar"}>
         <div className="sidebar-brand">
           <div className="brand-mark"><Package /></div>
           <div><b>SMART PHARMACY</b><small>INVENTORY SYSTEM</small></div>
@@ -79,16 +80,14 @@ export default function DashboardPage() {
         <nav>
           {groups.map(group => <div className="nav-group" key={group.title}>
             <div className="nav-caption">{group.title}</div>
-            {group.items.map(([label, Icon]) => <button key={label} onClick={() => navigate(label)} className={active === label ? "nav-item active" : "nav-item"}>
-              <Icon /><span>{label}</span>{label === "Stok Opname" && <small className="nav-new">PENTING</small>}
-            </button>)}
+            {group.items.map(([label, Icon]) => <motion.button key={label} whileHover={{ x: 4, scale: 1.015 }} whileTap={{ scale: 0.975 }} transition={{ type: "spring", stiffness: 420, damping: 27 }} onClick={() => navigate(label)} className={active === label ? "nav-item active" : "nav-item"}>`n              {active === label && <motion.span layoutId="senapharm-nav-active" className="nav-active-indicator" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}`n              <motion.span className="nav-icon-wrap" animate={active === label ? { scale: 1.08 } : { scale: 1 }}><Icon /></motion.span><span className="nav-label">{label}</span>{label === "Stok Opname" && <small className="nav-new">PENTING</small>}`n            </motion.button>)}
           </div>)}
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card"><ShieldCheck /><b>Butuh bantuan?</b><p>Hubungi administrator sistem untuk bantuan akses.</p><button onClick={() => navigate("Pengaturan")}>Pusat Bantuan <ChevronRight /></button></div>
           <div className="profile-row"><div className="avatar">AD</div><div className="profile-info"><b>{user?.email?.split("@")[0] || "Administrator"}</b><small>Administrator</small></div><button onClick={logout} title="Keluar"><LogOut /></button></div>
         </div>
-      </aside>
+      </motion.aside>
 
       <main className="main-area">
         <header className="topbar">
@@ -99,7 +98,7 @@ export default function DashboardPage() {
 
         {active === "Dashboard" ? (
           <div className="page-content">
-            <div className="page-heading"><div><div className="date-label"><CalendarDays /> RUANG KERJA FARMASI</div><WordReveal as="h1" className="page-title" text="Selamat datang, Administrator" /><p>Ringkasan pengelolaan persediaan farmasi UPTD Puskesmas Senayang.</p></div><button className="primary-action" onClick={() => navigate("Stok Opname")}><ClipboardCheck /> Mulai Stock Opname</button></div>
+            <div className="page-heading"><div><div className="date-label"><CalendarDays /> RUANG KERJA FARMASI</div><WordReveal as="h1" className="page-title" text="Selamat datang di SENAPHARM" /><p>Ringkasan pengelolaan persediaan farmasi UPTD Puskesmas Senayang.</p></div><button className="primary-action" onClick={() => navigate("Stok Opname")}><ClipboardCheck /> Mulai Stock Opname</button></div>
             <div className="welcome-banner"><div className="banner-copy"><div className="banner-label">SMART INVENTORY WORKSPACE</div><WordReveal as="h2" className="banner-title" text="Semua persediaan, dalam kendali." /><p>Catat setiap pergerakan stok dengan rapi. Pantau batch dan tanggal kedaluwarsa agar pelayanan tetap optimal.</p><button onClick={() => navigate("Data Obat & BMHP")}>Kelola persediaan <ChevronRight /></button></div><div className="banner-visual"><div className="orb orb-a" /><div className="orb orb-b" /><div className="box-illustration"><PackagePlus /><span>INVENTORY</span></div><div className="float-chip chip-a"><ShieldCheck /> Data terlindungi</div><div className="float-chip chip-b"><Activity /> FEFO ready</div></div></div>
             <DashboardLiveData userId={user?.id ?? ""} />
           </div>
