@@ -388,3 +388,40 @@ html.lenis,html.lenis body{height:auto}
 @media(prefers-reduced-motion:reduce){
  .gsap-word{will-change:auto}
 }
+/* SENAPHARM Dashboard 2.0 — live data panels */
+.live-dashboard{display:flex;flex-direction:column;gap:22px}
+.live-section-head{margin-top:2px}
+.dashboard-feedback{min-height:180px;display:flex;align-items:center;justify-content:center;gap:12px;color:#71827d;font-size:14px}
+.dashboard-error{display:flex;align-items:center;gap:10px;padding:13px 16px;border:1px solid #f2d1c9;background:#fff7f4;color:#a3422d;border-radius:12px;font-size:13px}
+.dashboard-error button{margin-left:auto;border:1px solid #e9b9ad;background:white;color:#9c3f2c;padding:8px 12px;border-radius:8px}
+.dashboard-data-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:18px}
+.data-panel{min-width:0;padding:22px}
+.data-panel>.panel-head>svg{width:19px;height:19px;color:#81958e}
+.chart-wrap{height:250px;width:100%;margin-top:18px}
+.data-empty{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#8da09a;padding:24px}
+.data-empty.compact{min-height:170px}
+.data-empty>svg{width:27px;height:27px;color:#9aafa7}
+.data-empty b{font-size:13px;color:#344d46}
+.data-empty span{font-size:12px;line-height:1.6;max-width:290px}
+.data-list{display:flex;flex-direction:column;margin-top:12px}
+.data-row{display:flex;align-items:center;gap:11px;min-height:58px;padding:10px 0;border-bottom:1px solid #edf2ef}
+.data-row:last-child{border-bottom:0}
+.row-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;background:#edf8f4;color:#07856c}
+.row-icon svg{width:16px;height:16px}
+.row-icon.danger{background:#fff0ed;color:#c4513d}
+.row-icon.warning{background:#fff6e9;color:#bf812b}
+.row-icon.success{background:#eaf8f1;color:#07856c}
+.row-main{min-width:0;display:flex;flex:1;flex-direction:column;gap:4px}
+.row-main b{font-size:12px;font-weight:700;color:#253c36;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-main small,.expiry-date small{font-size:10px;color:#8b9b96}
+.quantity-danger,.quantity-positive,.quantity-negative{font-size:12px;white-space:nowrap}
+.quantity-danger{color:#c4513d}.quantity-positive{color:#07856c}.quantity-negative{color:#bd7c2a}
+.expiry-date{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
+.expiry-date b{font-size:11px;color:#795b2d}
+.count-pill{border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700}
+.count-pill.danger{background:#fff0ed;color:#bd503d}
+.spin{animation:senapharm-spin 1s linear infinite}
+@keyframes senapharm-spin{to{transform:rotate(360deg)}}
+@media(max-width:1050px){.dashboard-data-grid{grid-template-columns:1fr 1fr}.data-panel{padding:18px}}
+@media(max-width:760px){.live-dashboard{gap:16px}.dashboard-data-grid{grid-template-columns:1fr;gap:14px}.data-panel{padding:16px}.chart-wrap{height:220px}.live-section-head{align-items:flex-start;gap:12px}.live-section-head .filter-button{white-space:nowrap}.data-row{gap:9px}.row-main b{font-size:12px}}
+@media(max-width:420px){.live-section-head{flex-direction:column}.live-section-head .filter-button{align-self:flex-start}.data-row{flex-wrap:wrap}.quantity-danger,.quantity-positive,.quantity-negative{margin-left:auto}}
