@@ -646,3 +646,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 .lamp-field:has(input:-webkit-autofill){background:#211a17!important;border-color:#ffffff24}
 .lamp-field:has(input:-webkit-autofill):focus-within{border-color:#e5ad6b99;box-shadow:0 0 0 4px #e5ad6b16}
+/* Sidebar navigation scroll region: independent, predictable and accessible */
+.sidebar{height:100dvh;min-height:0;overflow:hidden}
+.sidebar nav{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 5px 14px 2px;margin-right:-4px;touch-action:pan-y}
+.sidebar nav::-webkit-scrollbar{width:5px}
+.sidebar nav::-webkit-scrollbar-track{background:transparent}
+.sidebar nav::-webkit-scrollbar-thumb{background:#cbdcd4;border-radius:99px}
+.sidebar nav::-webkit-scrollbar-thumb:hover{background:#8eb9a8}
+.sidebar nav{scrollbar-width:thin;scrollbar-color:#cbdcd4 transparent}
+.sidebar .nav-group{margin-bottom:18px}
+.sidebar .nav-group:last-child{margin-bottom:4px}
+.sidebar-bottom{flex:0 0 auto;margin-top:10px;padding-top:8px;background:#fff}
+@media(max-width:760px){.sidebar{height:100dvh;overflow:hidden}.sidebar nav{min-height:0;flex:1 1 auto}}

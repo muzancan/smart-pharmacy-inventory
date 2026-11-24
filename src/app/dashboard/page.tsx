@@ -80,7 +80,19 @@ export default function DashboardPage() {
         <nav>
           {groups.map(group => <div className="nav-group" key={group.title}>
             <div className="nav-caption">{group.title}</div>
-            {group.items.map(([label, Icon]) => <motion.button key={label} whileHover={{ x: 4, scale: 1.015 }} whileTap={{ scale: 0.975 }} transition={{ type: "spring", stiffness: 420, damping: 27 }} onClick={() => navigate(label)} className={active === label ? "nav-item active" : "nav-item"}>`n              {active === label && <motion.span layoutId="senapharm-nav-active" className="nav-active-indicator" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}`n              <motion.span className="nav-icon-wrap" animate={active === label ? { scale: 1.08 } : { scale: 1 }}><Icon /></motion.span><span className="nav-label">{label}</span>{label === "Stok Opname" && <small className="nav-new">PENTING</small>}`n            </motion.button>)}
+            {group.items.map(([label, Icon]) => <motion.button
+              key={label}
+              whileHover={{ x: 4, scale: 1.015 }}
+              whileTap={{ scale: 0.975 }}
+              transition={{ type: "spring", stiffness: 420, damping: 27 }}
+              onClick={() => navigate(label)}
+              className={active === label ? "nav-item active" : "nav-item"}
+            >
+              {active === label && <motion.span layoutId="senapharm-nav-active" className="nav-active-indicator" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+              <motion.span className="nav-icon-wrap" animate={active === label ? { scale: 1.08 } : { scale: 1 }}><Icon /></motion.span>
+              <span className="nav-label">{label}</span>
+              {label === "Stok Opname" && <small className="nav-new">PENTING</small>}
+            </motion.button>)}
           </div>)}
         </nav>
         <div className="sidebar-bottom">
