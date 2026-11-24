@@ -921,7 +921,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* SENAPHARM molecular particle field — background-only interactive layer */
 .lamp-login{position:relative;isolation:isolate}
-.molecular-particle-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;opacity:.82;mix-blend-mode:screen}
+.molecular-particle-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;opacity:.56;mix-blend-mode:screen;transition:opacity 1.1s ease}.lamp-login.is-lit .molecular-particle-field{opacity:.96}
 .lamp-brand,.lamp-stage,.lamp-footer{position:relative;z-index:1}
 .room-glow{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.molecular-particle-field{display:none}}

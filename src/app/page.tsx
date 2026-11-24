@@ -71,7 +71,7 @@ export default function LoginPage() {
 
   return (
     <main className={`lamp-login ${lightOn ? "is-lit" : "is-dark"}`}>
-      <MolecularParticleField />
+      <MolecularParticleField illuminated={lightOn} />
       <motion.div className="room-glow" animate={{ opacity: lightOn ? 1 : 0 }} transition={{ duration: 1.05, ease: "easeInOut" }} />
       <div className="lamp-brand">
         <div className="lamp-brand-mark"><Package2 size={19} /></div>
