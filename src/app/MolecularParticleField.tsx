@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react";
 type Particle = { x: number; y: number; vx: number; vy: number; radius: number; phase: number };
 type Ripple = { x: number; y: number; born: number };
 
-const PARTICLE_COUNT = 62;
-const LINK_RADIUS = 148;
+const PARTICLE_COUNT = 110;
+const LINK_RADIUS = 166;
 const INTERACTION_RADIUS = 154;
 const MAX_RIPPLES = 3;
 
@@ -79,8 +79,8 @@ export default function MolecularParticleField({ illuminated = false }: { illumi
 
       const pointerVisible = pointer.active && time - pointer.movedAt < 1500;
       if (!pointerVisible) pointer.active = false;
-      const baseAlpha = illuminated ? 0.57 : 0.29;
-      const bondAlpha = illuminated ? 0.19 : 0.095;
+      const baseAlpha = illuminated ? 0.68 : 0.36;
+      const bondAlpha = illuminated ? 0.25 : 0.13;
 
       if (pointerVisible) {
         const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, INTERACTION_RADIUS * 1.25);
@@ -128,7 +128,7 @@ export default function MolecularParticleField({ illuminated = false }: { illumi
           const near = pointerVisible
             ? Math.max(0, 1 - Math.hypot(midpointX - pointer.x, midpointY - pointer.y) / INTERACTION_RADIUS)
             : 0;
-          context.strokeStyle = `rgba(205,147,94,${(1 - distance / LINK_RADIUS) * (bondAlpha + near * 0.31)})`;
+          context.strokeStyle = `rgba(205,147,94,${(1 - distance / LINK_RADIUS) * (bondAlpha + near * 0.36)})`;
           context.lineWidth = 0.55 + near * 0.45;
           context.beginPath();
           context.moveTo(a.x, a.y);
@@ -143,8 +143,8 @@ export default function MolecularParticleField({ illuminated = false }: { illumi
           : 0;
         context.beginPath();
         context.fillStyle = `rgba(235,178,119,${baseAlpha + near * 0.38 + Math.sin(p.phase) * 0.035})`;
-        context.shadowColor = `rgba(225,153,89,${(illuminated ? 0.28 : 0.13) + near * 0.42})`;
-        context.shadowBlur = (illuminated ? 5 : 2) + near * 8;
+        context.shadowColor = `rgba(225,153,89,${(illuminated ? 0.36 : 0.18) + near * 0.42})`;
+        context.shadowBlur = (illuminated ? 6 : 2.8) + near * 9;
         context.arc(p.x, p.y, p.radius + near * 0.55, 0, Math.PI * 2);
         context.fill();
       }
