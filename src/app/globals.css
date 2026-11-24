@@ -664,3 +664,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .sidebar nav{display:block;flex:1 1 0%;min-height:0;height:auto;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;overscroll-behavior-x:none;touch-action:pan-y;min-width:0}
 .sidebar-bottom{margin-top:auto}
 @media(max-width:760px){.sidebar{display:flex;flex-direction:column;height:100dvh;max-height:100dvh}.sidebar nav{flex:1 1 0%;min-height:0;overflow-y:auto}}
+/* SENAPHARM navigation UX: isolated scroll, collapsible rail, working facility menu */
+.sidebar{display:flex;flex-direction:column;min-height:0;height:100dvh;overflow:hidden}
+.sidebar nav{display:block;flex:1 1 0%;min-height:0;height:auto;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable}
+.sidebar nav::-webkit-scrollbar{width:4px}
+.sidebar nav::-webkit-scrollbar-thumb{background:#cbded5;border-radius:99px}
+.sidebar nav::-webkit-scrollbar-thumb:hover{background:#8db9a7}
+.facility-switch{width:100%;text-align:left;cursor:pointer;color:inherit;flex:0 0 auto}
+.facility-switch>span{display:grid;place-items:center;color:#84958f}
+.facility-popover{flex:0 0 auto;margin:-14px 0 16px;padding:12px;border:1px solid #e3eee8;border-radius:11px;background:#fbfefc;box-shadow:0 10px 24px #153d2a0c;display:flex;flex-direction:column;gap:5px}
+.facility-popover b{font-size:10px;color:#24473d}
+.facility-popover span,.facility-popover small{font-size:9px;color:#82948c}
+.sidebar-brand{position:relative}
+.collapse-toggle{margin-left:auto;flex:0 0 30px;width:30px;height:30px;border:1px solid #e7efeb;border-radius:9px;background:#fff;color:#668178;display:grid;place-items:center;transition:all .2s}
+.collapse-toggle:hover{background:#eaf8f2;color:#07836b;transform:translateX(-2px)}
+.collapse-toggle svg{width:16px;height:16px}
+.menu-toggle{display:grid;place-items:center;width:34px;height:34px;border:1px solid #e4eee9;border-radius:10px;background:#fff;color:#52766a;transition:all .2s}
+.menu-toggle:hover{background:#eaf8f2;color:#07836b;transform:scale(1.04)}
+.sidebar-collapsed .sidebar{width:78px;min-width:78px;padding-inline:10px}
+.sidebar-collapsed .main-area{margin-left:78px;width:calc(100% - 78px)}
+.sidebar-collapsed .sidebar-brand{justify-content:center;padding-inline:0}
+.sidebar-collapsed .sidebar-brand>div:nth-child(2),.sidebar-collapsed .facility-switch>div:nth-child(2),.sidebar-collapsed .facility-switch>span,.sidebar-collapsed .nav-caption,.sidebar-collapsed .nav-label,.sidebar-collapsed .nav-new,.sidebar-collapsed .help-card,.sidebar-collapsed .profile-info,.sidebar-collapsed .profile-row>button{display:none}
+.sidebar-collapsed .sidebar-brand .brand-mark{flex:0 0 38px}
+.sidebar-collapsed .collapse-toggle{position:absolute;top:4px;right:-2px;width:24px;height:24px}
+.sidebar-collapsed .facility-switch{justify-content:center;padding:8px;min-height:48px}
+.sidebar-collapsed .nav-item{justify-content:center;padding:11px 6px;min-height:43px}
+.sidebar-collapsed .nav-icon-wrap{margin:0}
+.sidebar-collapsed .nav-item:hover{transform:scale(1.06)}
+.sidebar-collapsed .profile-row{justify-content:center;padding-inline:0}
+.sidebar-collapsed .sidebar-bottom{padding-top:10px}
+@media(max-width:760px){
+ .sidebar-collapsed .sidebar{width:258px;min-width:258px}
+ .sidebar-collapsed .main-area{margin-left:0;width:100%}
+ .collapse-toggle{display:none}
+ .menu-toggle{display:grid}
+}
