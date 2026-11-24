@@ -224,3 +224,77 @@
   .lamp-switch-wire{display:block!important;top:105px;left:105px;width:24px;height:80px}
   .lamp-pull{top:172px!important;left:119px!important;width:44px!important;height:44px!important}
 }
+
+/* Final layout correction: keep headline clear of the lamp */
+.lamp-stage{width:min(1240px,92%);grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);column-gap:clamp(28px,5vw,76px);align-items:center}
+.lamp-scene{position:relative;min-width:0;height:560px;overflow:hidden}
+.scene-caption{position:absolute;top:54px;left:0;width:min(68%,510px);max-width:510px;z-index:5}
+.scene-caption h1{font-size:clamp(32px,3.3vw,46px);line-height:1.13;letter-spacing:-1.8px}
+.scene-caption p{max-width:390px;line-height:1.65}
+.floor-lamp{left:80%;bottom:66px;transform:translateX(-50%) scale(.86);transform-origin:bottom center;z-index:3}
+.lamp-beam{left:80%;top:180px;width:min(430px,82%);height:365px;transform-origin:top center;z-index:1}
+.floor-glow{left:48%;width:62%;bottom:35px;z-index:1}
+.floor-line{bottom:65px;z-index:2}
+.lamp-instruction{bottom:20px;z-index:6;font-size:7px;letter-spacing:1.1px}
+.lamp-form-area{min-width:0;min-height:520px}
+.lamp-login-card{width:min(440px,100%);padding:36px 32px 28px}
+@media(min-width:851px) and (max-width:1100px){
+ .lamp-stage{grid-template-columns:minmax(0,1fr) minmax(330px,.9fr);gap:25px}
+ .lamp-scene{height:510px}
+ .scene-caption{width:70%;top:48px}
+ .scene-caption h1{font-size:clamp(29px,3.5vw,38px)}
+ .floor-lamp{left:82%;transform:translateX(-50%) scale(.72)}
+ .lamp-beam{left:82%;width:78%}
+ .lamp-login-card{padding:28px 23px}
+}
+@media(max-width:850px){
+ .lamp-stage{display:flex;flex-direction:column;width:min(580px,92%);gap:14px;align-items:stretch}
+ .lamp-scene{height:clamp(320px,42svh,390px);width:100%}
+ .scene-caption{top:12px;left:2%;width:65%;max-width:360px}
+ .scene-caption h1{font-size:clamp(25px,5.6vw,34px);line-height:1.14}
+ .scene-caption p{max-width:260px}
+ .floor-lamp{left:81%;bottom:43px;transform:translateX(-50%) scale(.62)}
+ .lamp-beam{left:81%;top:135px;width:65%;height:250px}
+ .floor-glow{left:38%;width:62%;bottom:22px}
+ .floor-line{bottom:48px}
+ .lamp-instruction{bottom:5px;font-size:6.5px;letter-spacing:.65px}
+ .lamp-form-area{min-height:0;width:100%;padding:0 0 16px}
+ .lamp-login-card{width:100%;max-width:460px;margin:0 auto}
+}
+@media(max-width:600px){
+ .lamp-stage{width:91%;padding-top:calc(78px + env(safe-area-inset-top));gap:10px}
+ .lamp-scene{height:clamp(300px,39svh,350px)}
+ .scene-caption{top:9px;left:1%;width:62%;max-width:270px}
+ .scene-kicker{font-size:7px;letter-spacing:1.35px}
+ .scene-caption h1{font-size:clamp(22px,6vw,27px);line-height:1.15;letter-spacing:-.8px;margin:10px 0 7px}
+ .scene-caption p{font-size:10px;line-height:1.45;max-width:190px}
+ .floor-lamp{left:82%;bottom:40px;transform:translateX(-50%) scale(.52)}
+ .lamp-beam{left:82%;top:130px;width:62%;height:220px}
+ .floor-glow{left:43%;width:55%;bottom:19px}
+ .floor-line{bottom:43px}
+ .lamp-instruction{bottom:4px;left:2%;right:2%;font-size:6px;letter-spacing:.45px;white-space:normal}
+ .lamp-switch-wire{display:block!important;left:111px;top:104px;width:25px;height:78px}
+ .lamp-pull{left:128px!important;top:184px!important;width:44px!important;height:44px!important}
+ .lamp-form-area{padding:0 0 12px}
+ .lamp-login-card{padding:25px 20px 22px}
+ .lamp-login-card h2{font-size:25px}
+ .lamp-field input{font-size:16px}
+ .lamp-footer{width:91%;font-size:6px;letter-spacing:.45px}
+}
+@media(max-width:380px){
+ .lamp-scene{height:300px}
+ .scene-caption{width:61%}
+ .scene-caption h1{font-size:21px}
+ .floor-lamp{left:83%;transform:translateX(-50%) scale(.47)}
+ .lamp-instruction{font-size:5.7px}
+ .lamp-login-card{padding:23px 17px 20px}
+}
+@media(orientation:landscape) and (max-height:600px) and (max-width:950px){
+ .lamp-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+ .lamp-scene{height:310px}
+ .scene-caption{width:63%;top:8px}
+ .scene-caption h1{font-size:clamp(22px,3vw,29px)}
+ .floor-lamp{left:82%;bottom:37px;transform:translateX(-50%) scale(.5)}
+ .lamp-beam{left:82%;top:105px}
+ .lamp-form-area{min-height:0}
+}
