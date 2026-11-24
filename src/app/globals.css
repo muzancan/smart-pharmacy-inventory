@@ -918,3 +918,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:850px){.cc-page-heading{align-items:flex-start;flex-direction:column}.cc-page-actions{width:100%;justify-content:space-between}.cc-primary-grid,.cc-secondary-grid{grid-template-columns:minmax(0,1fr)}.cc-alert-panel .cc-empty{min-height:135px}}
 @media(max-width:560px){.page-content:has(.command-center){padding:20px 14px 30px}.cc-page-heading{padding-bottom:17px;margin-bottom:20px}.cc-page-heading .page-title{font-size:29px}.cc-page-actions{align-items:stretch;flex-direction:column}.cc-date-chip,.cc-page-heading .primary-action{width:100%;justify-content:center}.cc-overview-title{align-items:flex-start;flex-direction:column}.cc-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cc-kpi{min-height:140px;padding:13px}.cc-kpi-top{margin-bottom:12px}.cc-kpi-value{font-size:25px}.cc-kpi-label{font-size:8px}.cc-kpi-detail{font-size:9px}.cc-panel{padding:16px 14px}.cc-chart{height:205px}.cc-chart-summary{gap:10px}.cc-footer-note{align-items:flex-start;flex-wrap:wrap}.cc-footer-status{margin-left:23px}}
 @media(prefers-reduced-motion:reduce){.cc-kpi,.cc-panel,.cc-kpi:after{transition:none!important}}
+
+/* SENAPHARM molecular particle field — background-only interactive layer */
+.lamp-login{position:relative;isolation:isolate}
+.molecular-particle-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;opacity:.82;mix-blend-mode:screen}
+.lamp-brand,.lamp-stage,.lamp-footer{position:relative;z-index:1}
+.room-glow{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.molecular-particle-field{display:none}}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Lightbulb, Package2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import MolecularParticleField from "./MolecularParticleField";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -70,6 +71,7 @@ export default function LoginPage() {
 
   return (
     <main className={`lamp-login ${lightOn ? "is-lit" : "is-dark"}`}>
+      <MolecularParticleField />
       <motion.div className="room-glow" animate={{ opacity: lightOn ? 1 : 0 }} transition={{ duration: 1.05, ease: "easeInOut" }} />
       <div className="lamp-brand">
         <div className="lamp-brand-mark"><Package2 size={19} /></div>
