@@ -32,12 +32,34 @@ export default function UpdatePasswordPage() {
       started.current = true;
       const url = new URL(window.location.href);
       const code = url.searchParams.get("code");
+      const tokenHash = url.searchParams.get("token_hash");
+      const tokenType = url.searchParams.get("type");
+
+      // Supabase email templates may send a token_hash instead of a PKCE code.
+      if (tokenHash && (tokenType === "recovery" || tokenType === "email")) {
+        const { data, error } = await supabase.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: tokenType === "email" ? "email" : "recovery",
+        });
+        if (!alive) return;
+        if (error || !data.session) {
+          setError("Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru melalui halaman Lupa password.");
+        } else {
+          setReady(true);
+          window.history.replaceState({}, document.title, "/update-password");
+        }
+        setChecking(false);
+        return;
+      }
 
       if (code) {
         const { data, error } = await supabase.auth.exchangeCodeForSession(code);
         if (!alive) return;
-        if (error) setError("Tautan pemulihan tidak dapat diverifikasi. Minta tautan pemulihan baru melalui halaman Lupa password.");
-        else if (data.session) setReady(true);
+        if (error || !data.session) setError("Tautan pemulihan tidak dapat diverifikasi. Minta tautan pemulihan baru melalui halaman Lupa password.");
+        else {
+          setReady(true);
+          window.history.replaceState({}, document.title, "/update-password");
+        }
         setChecking(false);
         return;
       }
