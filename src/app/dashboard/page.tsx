@@ -41,9 +41,24 @@ export default function DashboardPage() {
   const [active, setActive] = useState("Dashboard");
   const [mobile, setMobile] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [sidebarPreferenceReady, setSidebarPreferenceReady] = useState(false);
   const [facilityOpen, setFacilityOpen] = useState(false);
   const [busy, setBusy] = useState(true);
 
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      try { setCollapsed(window.localStorage.getItem("senapharm-sidebar-collapsed") === "1"); } catch {}
+      setSidebarPreferenceReady(true);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarPreferenceReady) return;
+    try { window.localStorage.setItem("senapharm-sidebar-collapsed", collapsed ? "1" : "0"); } catch {}
+  }, [collapsed, sidebarPreferenceReady]);
   useEffect(() => {
     createClient().auth.getUser().then(({ data, error }) => {
       if (error || !data.user) { router.replace("/"); return; }
