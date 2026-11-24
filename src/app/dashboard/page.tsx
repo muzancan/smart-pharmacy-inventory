@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import type { LucideIcon } from "lucide-react";
 import {
-  Activity, ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine,
+  ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine,
   Bell, CalendarDays, ChevronDown, ChevronRight, ClipboardCheck,
-  FileText, Home, LogOut, Menu, Package, PackagePlus, Settings, ShieldCheck,
+  FileText, Home, LogOut, Menu, Package, Settings, ShieldCheck,
   TrendingUp, Warehouse, Users, X, LockKeyhole,
   Construction, PanelLeftClose, PanelLeftOpen
 } from "lucide-react";
@@ -127,8 +127,10 @@ export default function DashboardPage() {
 
         {active === "Dashboard" ? (
           <div className="page-content">
-            <div className="page-heading"><div><div className="date-label"><CalendarDays /> RUANG KERJA FARMASI</div><WordReveal as="h1" className="page-title" text="Selamat datang di SENAPHARM" /><p>Ringkasan pengelolaan persediaan farmasi UPTD Puskesmas Senayang.</p></div><button className="primary-action" onClick={() => navigate("Stok Opname")}><ClipboardCheck /> Mulai Stock Opname</button></div>
-            <div className="welcome-banner"><div className="banner-copy"><div className="banner-label">SMART INVENTORY WORKSPACE</div><WordReveal as="h2" className="banner-title" text="Semua persediaan, dalam kendali." /><p>Catat setiap pergerakan stok dengan rapi. Pantau batch dan tanggal kedaluwarsa agar pelayanan tetap optimal.</p><button onClick={() => navigate("Data Obat & BMHP")}>Kelola persediaan <ChevronRight /></button></div><div className="banner-visual"><div className="orb orb-a" /><div className="orb orb-b" /><div className="box-illustration"><PackagePlus /><span>INVENTORY</span></div><div className="float-chip chip-a"><ShieldCheck /> Data terlindungi</div><div className="float-chip chip-b"><Activity /> FEFO ready</div></div></div>
+            <div className="cc-page-heading">
+              <div className="cc-page-title"><span className="cc-page-kicker"><CalendarDays /> UPTD PUSKESMAS SENAYANG <i /> RUANG KERJA FARMASI</span><WordReveal as="h1" className="page-title" text="Command Center" /><p>Kontrol persediaan obat dan BMHP dalam satu ruang kerja.</p></div>
+              <div className="cc-page-actions"><span className="cc-date-chip"><CalendarDays /> {new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(new Date())}</span><button className="primary-action" onClick={() => navigate("Stok Opname")}><ClipboardCheck /> Mulai Stock Opname</button></div>
+            </div>
             <DashboardLiveData userId={user?.id ?? ""} />
           </div>
         ) : (
