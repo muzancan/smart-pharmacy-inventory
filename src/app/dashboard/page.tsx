@@ -76,7 +76,7 @@ export default function DashboardPage() {
           <div><b>SMART PHARMACY</b><small>INVENTORY SYSTEM</small></div>
           <button className="close-menu" onClick={() => setMobile(false)} aria-label="Tutup menu"><X /></button>
         </div>
-        <div className="facility-switch"><div className="facility-icon">PS</div><div><b>UPTD Puskesmas</b><small>Senayang Ã‚Â· Lingga</small></div><ChevronDown /></div>
+        <div className="facility-switch"><div className="facility-icon">PS</div><div><b>UPTD Puskesmas</b><small>Senayang - Lingga</small></div><ChevronDown /></div>
         <nav>
           {groups.map(group => <div className="nav-group" key={group.title}>
             <div className="nav-caption">{group.title}</div>

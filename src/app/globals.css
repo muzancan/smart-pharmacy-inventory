@@ -624,3 +624,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .top-icon:hover{transform:translateY(-2px);color:#07856c}
 ::selection{background:rgba(8,151,120,.18);color:#17483b}
 @media(prefers-reduced-motion:reduce){.sidebar,.nav-item,.brand-mark,.facility-switch,.help-card,.top-icon{transition:none!important;animation:none!important}}
+
+.facility-switch,.facility-switch *{user-select:none}
+
