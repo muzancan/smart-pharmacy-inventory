@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import type { User } from "@supabase/supabase-js";
+import type { LucideIcon } from "lucide-react";
 import {
   Activity, ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine,
   Bell, CalendarDays, ChevronDown, ChevronRight, ClipboardCheck,
@@ -21,7 +22,7 @@ const groups = [
   { title: "PENGATURAN", items: [["Pengguna & Akses", ShieldCheck], ["Pengaturan", Settings]] }
 ] as const;
 
-const moduleInfo: Record<string, { description: string; purpose: string; icon: any; steps: string[] }> = {
+const moduleInfo: Record<string, { description: string; purpose: string; icon: LucideIcon; steps: string[] }> = {
   "Stok Opname": { description: "Pencatatan hasil penghitungan fisik persediaan dan penetapan saldo awal.", purpose: "Gunakan modul ini untuk mencocokkan stok fisik dengan catatan sistem. Pastikan lokasi, item, batch, jumlah, dan tanggal kedaluwarsa diperiksa sebelum posting.", icon: ClipboardCheck, steps: ["Pilih lokasi penyimpanan", "Mulai sesi stock opname", "Masukkan jumlah fisik per item dan batch", "Tinjau selisih lalu selesaikan sesi"] },
   "Penerimaan": { description: "Pencatatan obat dan BMHP yang masuk ke lokasi penyimpanan.", purpose: "Setiap penerimaan perlu memiliki referensi dokumen, pemasok/sumber, tanggal, item, batch, jumlah, dan tanggal kedaluwarsa.", icon: ArrowDownToLine, steps: ["Pilih lokasi tujuan", "Masukkan dokumen penerimaan", "Tambahkan item dan detail batch", "Periksa lalu posting penerimaan"] },
   "Pengeluaran": { description: "Pencatatan barang keluar dari persediaan dengan jejak transaksi.", purpose: "Pengeluaran harus mengurangi batch yang tepat dan mengikuti prinsip FEFO jika sesuai.", icon: ArrowUpFromLine, steps: ["Pilih lokasi asal", "Tentukan tujuan atau penerima", "Pilih item dan batch yang dikeluarkan", "Tinjau lalu posting pengeluaran"] },
@@ -35,7 +36,7 @@ const moduleInfo: Record<string, { description: string; purpose: string; icon: a
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [active, setActive] = useState("Dashboard");
   const [mobile, setMobile] = useState(false);
   const [busy, setBusy] = useState(true);
@@ -78,7 +79,7 @@ export default function DashboardPage() {
         <nav>
           {groups.map(group => <div className="nav-group" key={group.title}>
             <div className="nav-caption">{group.title}</div>
-            {group.items.map(([label, Icon]: any) => <button key={label} onClick={() => navigate(label)} className={active === label ? "nav-item active" : "nav-item"}>
+            {group.items.map(([label, Icon]) => <button key={label} onClick={() => navigate(label)} className={active === label ? "nav-item active" : "nav-item"}>
               <Icon /><span>{label}</span>{label === "Stok Opname" && <small className="nav-new">PENTING</small>}
             </button>)}
           </div>)}
@@ -100,7 +101,7 @@ export default function DashboardPage() {
           <div className="page-content">
             <div className="page-heading"><div><div className="date-label"><CalendarDays /> RUANG KERJA FARMASI</div><WordReveal as="h1" className="page-title" text="Selamat datang, Administrator" /><p>Ringkasan pengelolaan persediaan farmasi UPTD Puskesmas Senayang.</p></div><button className="primary-action" onClick={() => navigate("Stok Opname")}><ClipboardCheck /> Mulai Stock Opname</button></div>
             <div className="welcome-banner"><div className="banner-copy"><div className="banner-label">SMART INVENTORY WORKSPACE</div><WordReveal as="h2" className="banner-title" text="Semua persediaan, dalam kendali." /><p>Catat setiap pergerakan stok dengan rapi. Pantau batch dan tanggal kedaluwarsa agar pelayanan tetap optimal.</p><button onClick={() => navigate("Data Obat & BMHP")}>Kelola persediaan <ChevronRight /></button></div><div className="banner-visual"><div className="orb orb-a" /><div className="orb orb-b" /><div className="box-illustration"><PackagePlus /><span>INVENTORY</span></div><div className="float-chip chip-a"><ShieldCheck /> Data terlindungi</div><div className="float-chip chip-b"><Activity /> FEFO ready</div></div></div>
-            <DashboardLiveData userId={user.id} />
+            <DashboardLiveData userId={user?.id ?? ""} />
           </div>
         ) : (
           <div className="page-content">
