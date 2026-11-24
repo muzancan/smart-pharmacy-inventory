@@ -56,6 +56,7 @@ export default function DashboardPage() {
 
   function navigate(label: string) {
     if (label === "Data Obat & BMHP") { router.push("/inventory"); return; }
+    if (label === "Penerimaan") { router.push("/receipts"); return; }
     setActive(label);
     setMobile(false);
   }
@@ -125,5 +126,6 @@ export default function DashboardPage() {
     </div>
   );
 }
+
 
 
