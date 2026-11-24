@@ -16,6 +16,7 @@ import { createClient } from "@/lib/supabase/client";
 import UsersAccessPanel from "./UsersAccessPanel";
 import DashboardLiveData from "./DashboardLiveData";
 import WordReveal from "@/components/WordReveal";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const groups = [
   { title: "MENU UTAMA", items: [["Dashboard", Home], ["Data Obat & BMHP", Package], ["Stok Opname", ClipboardCheck], ["Penerimaan", ArrowDownToLine], ["Pengeluaran", ArrowUpFromLine]] },
@@ -122,7 +123,7 @@ export default function DashboardPage() {
         <header className="topbar">
           <button className="menu-toggle" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setMobile(v => !v); else setCollapsed(v => !v); }} aria-label="Tampilkan atau sembunyikan navigasi" title="Tampilkan / sembunyikan navigasi"><Menu /></button>
           <div className="crumb">Ruang Kerja <ChevronRight /><b>{active}</b></div>
-          <div className="top-actions"><div className="system-status"><i /> Sistem aktif</div><button className="top-icon" aria-label="Notifikasi"><Bell /><i /></button><div className="top-avatar">AD</div></div>
+          <div className="top-actions"><ThemeToggle /><div className="system-status"><i /> Sistem aktif</div><button className="top-icon" aria-label="Notifikasi"><Bell /><i /></button><div className="top-avatar">AD</div></div>
         </header>
 
         {active === "Dashboard" ? (
@@ -157,6 +158,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-
-
