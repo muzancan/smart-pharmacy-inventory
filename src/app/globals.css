@@ -298,3 +298,10 @@
  .lamp-beam{left:82%;top:105px}
  .lamp-form-area{min-height:0}
 }
+
+/* Real pull-cord drag feedback */
+.lamp-switch-wire{transition:height .08s linear,filter .12s ease;pointer-events:none;will-change:height}
+.lamp-switch-wire.cord-dragging{filter:drop-shadow(0 0 4px rgba(255,190,120,.65));border-color:rgba(255,218,174,.98)}
+.lamp-pull{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none!important;will-change:transform}
+.lamp-pull.is-dragging{cursor:grabbing;transition:none!important;box-shadow:0 3px 18px #000a,0 0 0 4px rgba(255,190,120,.12)}
+.lamp-pull span{pointer-events:none}

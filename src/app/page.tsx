@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,6 +10,10 @@ import { createClient } from "@/lib/supabase/client";
 export default function LoginPage() {
   const router = useRouter();
   const [lightOn, setLightOn] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const pullStartY = useRef(0);
+  const pullActive = useRef(false);
   const [email, setEmail] = useState("pratama.apn@gmail.com");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -33,6 +37,29 @@ export default function LoginPage() {
   const toggleLight = () => {
     setLightOn((value) => !value);
     setError("");
+  };
+
+  const handlePullStart = (e: React.PointerEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    pullActive.current = true;
+    pullStartY.current = e.clientY;
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePullMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!pullActive.current) return;
+    const distance = Math.max(0, Math.min(92, e.clientY - pullStartY.current));
+    setPullDistance(distance);
+  };
+
+  const handlePullEnd = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!pullActive.current) return;
+    pullActive.current = false;
+    setIsDragging(false);
+    if (pullDistance >= 28) toggleLight();
+    setPullDistance(0);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
 
   return (
@@ -60,17 +87,21 @@ export default function LoginPage() {
             <div className="lamp-neck" />
             <div className="lamp-joint" />
             <div className="lamp-pole" />
-            <div className="lamp-switch-wire" />
+            <div className={`lamp-switch-wire ${isDragging ? "cord-dragging" : ""}`} style={{ height: `${91 + pullDistance}px` }} />
             <motion.button
               type="button"
-              className="lamp-pull"
-              onClick={toggleLight}
-              aria-label={lightOn ? "Tarik sakelar untuk mematikan lampu" : "Tarik sakelar untuk menyalakan lampu"}
+              className={`lamp-pull ${isDragging ? "is-dragging" : ""}`}
+              onPointerDown={handlePullStart}
+              onPointerMove={handlePullMove}
+              onPointerUp={handlePullEnd}
+              onPointerCancel={handlePullEnd}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleLight(); } }}
+              aria-label={lightOn ? "Tarik dan tahan tali ke bawah untuk mematikan lampu" : "Tarik dan tahan tali ke bawah untuk menyalakan lampu"}
               aria-pressed={lightOn}
-              whileTap={{ scale: .82, y: 5 }}
-              animate={{ y: lightOn ? 3 : 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 18 }}
-              title={lightOn ? "Matikan lampu" : "Nyalakan lampu"}
+              animate={{ y: pullDistance + (lightOn && !isDragging ? 3 : 0) }}
+              transition={isDragging ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 20 }}
+              title={lightOn ? "Tarik ke bawah untuk mematikan lampu" : "Tarik ke bawah untuk menyalakan lampu"}
+              style={{ touchAction: "none" }}
             ><span /></motion.button>
             <div className="lamp-base" />
           </div>
