@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -107,14 +107,13 @@ export default function DashboardLiveData({ userId }: Props) {
     return map;
   }, [balances]);
 
-  const totalStock = useMemo(() =>
-    balances.reduce((sum, row) => sum + number(row.current_quantity), 0), [balances]);
 
-  const criticalItems = useMemo(() => items
+  const allCriticalItems = useMemo(() => items
     .map(item => ({ ...item, quantity: stockByItem.get(item.id) ?? 0 }))
     .filter(item => item.quantity <= 0)
-    .sort((a, b) => a.quantity - b.quantity || a.item_name.localeCompare(b.item_name))
-    .slice(0, 6), [items, stockByItem]);
+    .sort((a, b) => a.quantity - b.quantity || a.item_name.localeCompare(b.item_name)), [items, stockByItem]);
+  const criticalItems = allCriticalItems.slice(0, 6);
+  const stockedItemCount = useMemo(() => items.filter(item => (stockByItem.get(item.id) ?? 0) > 0).length, [items, stockByItem]);
 
   const monthlyTransactions = useMemo(() => {
     const now = new Date();
@@ -143,7 +142,7 @@ export default function DashboardLiveData({ userId }: Props) {
 
   const stats = [
     { label: "Total Item Terdaftar", value: items.length.toLocaleString("id-ID"), hint: "Master item aktif", icon: Package, color: "mint" },
-    { label: "Total Stok Tersedia", value: totalStock.toLocaleString("id-ID", { maximumFractionDigits: 2 }), hint: "Akumulasi saldo seluruh lokasi", icon: Boxes, color: "blue" },
+    { label: "Item Memiliki Stok", value: stockedItemCount.toLocaleString("id-ID"), hint: "Item dengan saldo positif", icon: Boxes, color: "blue" },
     { label: "Mendekati Kedaluwarsa", value: batches.length.toLocaleString("id-ID"), hint: "Batch dalam 90 hari ke depan", icon: AlertTriangle, color: "amber" },
     { label: "Transaksi Bulan Ini", value: thisMonthCount.toLocaleString("id-ID"), hint: "Transaksi tercatat bulan berjalan", icon: Activity, color: "violet" }
   ];
@@ -186,11 +185,11 @@ export default function DashboardLiveData({ userId }: Props) {
         </motion.section>
 
         <motion.section className="panel data-panel" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-          <div className="panel-head"><div><h3 className="panel-title">Stok Kritis</h3><p>Item dengan saldo nol atau negatif</p></div><span className="count-pill danger">{criticalItems.length}</span></div>
-          {criticalItems.length ? <div className="data-list">{criticalItems.map(item => <div className="data-row" key={item.id}>
+          <div className="panel-head"><div><h3 className="panel-title">Stok Kritis</h3><p>Item dengan saldo nol atau negatif</p></div><span className="count-pill danger">{allCriticalItems.length}</span></div>
+          {allCriticalItems.length ? <div className="data-list">{criticalItems.map(item => <div className="data-row" key={item.id}>
             <span className="row-icon danger"><AlertTriangle /></span><span className="row-main"><b>{item.item_name}</b><small>{item.item_code || item.item_type.toUpperCase()}</small></span>
             <strong className="quantity-danger">{item.quantity.toLocaleString("id-ID")} {item.base_unit}</strong>
-          </div>)}</div> : <div className="data-empty compact"><Boxes /><b>Tidak ada stok kritis</b><span>Belum ada item atau semua saldo di atas nol.</span></div>}
+          </div>)}</div> : <div className="data-empty compact"><Boxes /><b>{items.length === 0 ? "Master item belum tersedia" : "Tidak ada stok kritis"}</b><span>{items.length === 0 ? "Tambahkan item pada Master Obat & BMHP untuk mulai memantau saldo." : "Seluruh item memiliki saldo di atas nol."}</span></div>}
         </motion.section>
       </div>
 

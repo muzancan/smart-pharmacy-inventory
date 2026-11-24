@@ -765,3 +765,76 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .collapse-toggle{display:none}
 }
 @media(prefers-reduced-motion:reduce){.sidebar,.main-area,.sidebar-brand,.facility-switch,.nav-item,.sidebar-bottom{transition:none!important}}
+/* SENAPHARM Dashboard Experience 2.0 */
+.page-content:has(.live-dashboard){width:100%;max-width:1560px;margin-inline:auto;padding:30px clamp(22px,3vw,48px) 42px;gap:0}
+.page-content:has(.live-dashboard)>.page-heading{margin-bottom:24px;align-items:center}
+.page-content:has(.live-dashboard)>.page-heading .page-title{font-size:clamp(28px,2.35vw,36px);letter-spacing:-1.25px;line-height:1.13}
+.page-content:has(.live-dashboard)>.page-heading p{font-size:13px;max-width:620px}
+.page-content:has(.live-dashboard)>.welcome-banner{position:relative;min-height:208px;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);border-radius:20px;margin-bottom:26px;box-shadow:0 16px 38px rgba(4,111,88,.13)}
+.page-content:has(.live-dashboard) .banner-copy{padding:32px clamp(26px,3.4vw,48px)}
+.page-content:has(.live-dashboard) .banner-label{font-size:10px;letter-spacing:1.8px}
+.page-content:has(.live-dashboard) .banner-title{font-size:clamp(23px,2vw,30px);letter-spacing:-.65px;line-height:1.18}
+.page-content:has(.live-dashboard) .banner-copy p{font-size:12px;max-width:550px;line-height:1.75}
+.page-content:has(.live-dashboard) .banner-copy button{min-height:39px;font-size:11px;margin-top:16px}
+.page-content:has(.live-dashboard) .banner-visual{min-height:208px}
+.live-dashboard{gap:20px}
+.live-section-head{margin:0 0 2px}
+.live-section-head>div h3{font-size:17px;letter-spacing:-.35px}
+.live-section-head>div p{font-size:11px}
+.live-section-head .filter-button{min-height:39px;padding-inline:14px;font-size:11px;transition:all .2s ease}
+.live-section-head .filter-button:hover:not(:disabled){border-color:#b8dfd0;background:#f3fbf7;transform:translateY(-1px)}
+.stat-grid{gap:15px}
+.stat-card{position:relative;isolation:isolate;min-height:148px;padding:19px 20px;border-radius:16px;box-shadow:0 3px 12px rgba(25,65,50,.035);transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease;overflow:hidden}
+.stat-card:after{content:"";position:absolute;z-index:-1;width:112px;height:112px;right:-42px;top:-48px;border-radius:50%;background:currentColor;opacity:.035;transition:transform .35s ease}
+.stat-card:hover{border-color:#d6e9df;box-shadow:0 12px 28px rgba(25,65,50,.075)}
+.stat-card:hover:after{transform:scale(1.35)}
+.stat-icon{width:39px;height:39px;border-radius:12px;margin-bottom:13px}
+.stat-icon svg{width:19px;height:19px}
+.stat-label{font-size:11px;min-height:0;margin-bottom:5px}
+.stat-value{font-size:29px;letter-spacing:-1px;margin:0 0 5px}
+.stat-hint{font-size:10px}
+.dashboard-data-grid{gap:18px}
+.data-panel{padding:22px 23px;border-radius:17px;box-shadow:0 3px 14px rgba(25,65,50,.035);transition:box-shadow .22s ease,border-color .22s ease}
+.data-panel:hover{border-color:#dcebe3;box-shadow:0 9px 25px rgba(25,65,50,.055)}
+.data-panel>.panel-head{margin-bottom:10px}
+.data-panel>.panel-head>div h3{font-size:14px;letter-spacing:-.2px}
+.data-panel>.panel-head>div p{font-size:11px}
+.chart-wrap{height:252px;margin-top:16px}
+.chart-wrap .recharts-cartesian-axis-tick-value{font-size:11px}
+.data-row{min-height:60px;padding:11px 0}
+.row-icon{width:35px;height:35px;flex-basis:35px}
+.row-main b{font-size:12px}
+.row-main small,.expiry-date small{font-size:10px}
+.expiry-date b{font-size:11px}
+.quantity-danger,.quantity-positive,.quantity-negative{font-size:11px}
+.data-empty.compact{min-height:174px}
+.data-empty b{font-size:12px}
+.data-empty span{font-size:11px;max-width:310px;text-align:center;line-height:1.55}
+.bottom-note{padding:12px 15px;font-size:10px;border-radius:12px}
+.dashboard-error{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px}
+@media(max-width:1180px){
+ .page-content:has(.live-dashboard){padding-inline:24px}
+ .page-content:has(.live-dashboard)>.welcome-banner{grid-template-columns:minmax(0,1fr) minmax(210px,.65fr)}
+ .stat-card{padding:17px}
+ .dashboard-data-grid{gap:14px}
+}
+@media(max-width:760px){
+ .page-content:has(.live-dashboard){padding:22px 16px 30px}
+ .page-content:has(.live-dashboard)>.page-heading .page-title{font-size:27px}
+ .page-content:has(.live-dashboard)>.welcome-banner{margin-bottom:19px;border-radius:16px}
+ .page-content:has(.live-dashboard) .banner-copy{padding:23px 21px}
+ .page-content:has(.live-dashboard) .banner-title{font-size:24px}
+ .live-dashboard{gap:16px}
+ .stat-grid{gap:11px}
+ .stat-card{min-height:135px;padding:14px;border-radius:14px}
+ .stat-value{font-size:25px}
+ .data-panel{padding:17px;border-radius:15px}
+ .chart-wrap{height:220px}
+}
+@media(max-width:420px){
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat-card{min-height:130px;padding:12px}
+ .stat-value{font-size:23px}
+ .stat-label{font-size:10px}
+ .stat-hint{font-size:9px}
+}
