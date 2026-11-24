@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,7 @@ import {
   Construction, Search
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import UsersAccessPanel from "./UsersAccessPanel";
 
 const groups = [
   { title: "MENU UTAMA", items: [["Dashboard", Home], ["Data Obat & BMHP", Package], ["Stok Opname", ClipboardCheck], ["Penerimaan", ArrowDownToLine], ["Pengeluaran", ArrowUpFromLine]] },
@@ -121,11 +122,13 @@ export default function DashboardPage() {
               <div className="module-icon">{ModuleIcon ? <ModuleIcon /> : <Construction />}</div>
               <div><span className="module-kicker">MODUL SENAPHARM</span><h2>{active}</h2><p>{info?.purpose || "Hubungi administrator sistem untuk mendapatkan bantuan penggunaan aplikasi."}</p></div>
             </section>
+            {active === "Pengguna & Akses" ? <UsersAccessPanel /> : (
             <section className="panel module-panel">
               <div className="panel-head"><div><h3>Alur kerja modul</h3><p>Panduan tahapan sebelum modul digunakan untuk operasional.</p></div><span className="module-status">Perlu implementasi</span></div>
               <div className="module-steps">{(info?.steps || ["Hubungi administrator sistem", "Verifikasi hak akses", "Ikuti panduan penggunaan"]).map((step, index) => <div className="module-step" key={step}><span>{index + 1}</span><b>{step}</b></div>)}</div>
               <div className="module-notice"><Construction /><div><b>Halaman ini sudah dipisahkan dari Dashboard.</b><p>Fungsi transaksi dan pengelolaan untuk modul ini belum diaktifkan. Tidak ada data yang dibuat atau diubah pada tahap ini. Modul akan dihubungkan ke database setelah alur dan validasinya selesai diuji.</p></div></div>
             </section>
+            )}
             <div className="module-shortcuts"><button onClick={() => navigate("Data Obat & BMHP")}><Package /> Buka Master Obat & BMHP <ChevronRight /></button><button onClick={() => navigate("Lokasi Penyimpanan")}><Warehouse /> Lihat Lokasi Penyimpanan <ChevronRight /></button><button onClick={() => navigate("Pengguna & Akses")}><LockKeyhole /> Periksa Pengguna & Akses <ChevronRight /></button></div>
           </div>
         )}
