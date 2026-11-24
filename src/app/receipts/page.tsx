@@ -15,7 +15,7 @@ export default function ReceiptsPage(){
  const router=useRouter(),videoRef=useRef<HTMLVideoElement>(null),streamRef=useRef<MediaStream|null>(null);
  const [userId,setUserId]=useState(""),[facility,setFacility]=useState(""),[role,setRole]=useState(""),[locations,setLocations]=useState<Location[]>([]),[items,setItems]=useState<Item[]>([]),[receipts,setReceipts]=useState<Receipt[]>([]),[selected,setSelected]=useState<Receipt|null>(null),[lines,setLines]=useState<Line[]>([]);
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[query,setQuery]=useState("");
- const [file,setFile]=useState<File|null>(null),[docNo,setDocNo]=useState(""),[docDate,setDocDate]=useState(today),[source,setSource]=useState("UPTD Balai Pengelola Farmasi dan Alat Kesehatan Kabupaten Lingga"),[location,setLocation]=useState("");
+ const [file,setFile]=useState<File|null>(null),[ocrText,setOcrText]=useState(""),[ocrBusy,setOcrBusy]=useState(false),[docNo,setDocNo]=useState(""),[docDate,setDocDate]=useState(today),[source,setSource]=useState("UPTD Balai Pengelola Farmasi dan Alat Kesehatan Kabupaten Lingga"),[location,setLocation]=useState("");
  const [itemId,setItemId]=useState(""),[itemName,setItemName]=useState(""),[batch,setBatch]=useState(""),[expiry,setExpiry]=useState(""),[qty,setQty]=useState(""),[unit,setUnit]=useState("tablet"),[physicalQty,setPhysicalQty]=useState(""),[note,setNote]=useState("");
  const [scanOpen,setScanOpen]=useState(false),[scanError,setScanError]=useState("");
  const canWork=["admin","apoteker","petugas_gudang"].includes(role),canApprove=["admin","apoteker"].includes(role);
@@ -39,6 +39,7 @@ export default function ReceiptsPage(){
  },[router,location]);
  useEffect(()=>{void load()},[load]);
  useEffect(()=>()=>{streamRef.current?.getTracks().forEach(t=>t.stop())},[]);
+ async function runOcr(){if(!file||!file.type.startsWith("image/")){setError("OCR saat ini tersedia untuk foto JPG, PNG, atau WebP. PDF tetap dapat diarsipkan dan diperiksa manual.");return;}setOcrBusy(true);setError("");try{const {createWorker}=await import("tesseract.js");const worker=await createWorker("eng");const result=await worker.recognize(file);await worker.terminate();setOcrText(result.data.text||"");setNotice("OCR selesai. Periksa teks hasil ekstraksi terhadap foto asli; hasil ini belum menjadi rincian stok.");}catch(e){setError("OCR gagal: "+(e instanceof Error?e.message:"Kesalahan pemrosesan"));}finally{setOcrBusy(false);}}
  async function createReceipt(e:React.FormEvent){
   e.preventDefault();if(!file||!docNo.trim()||!location||!facility||!userId)return;
   if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(file.type)){setError("Gunakan PDF, JPG, PNG, atau WebP.");return;}
@@ -47,9 +48,9 @@ export default function ReceiptsPage(){
   const ext=file.name.split(".").pop()?.toLowerCase()||"bin",storagePath=facility+"/"+crypto.randomUUID()+"."+ext;
   const up=await db.storage.from("sbbk-documents").upload(storagePath,file,{contentType:file.type,upsert:false});
   if(up.error){setError("Dokumen gagal diunggah: "+up.error.message);setSaving(false);return;}
-  const ins=await db.from("receipt_documents").insert({facility_id:facility,location_id:location,document_number:docNo.trim(),document_date:docDate,source_name:source.trim()||null,source_document:"SBBK",storage_path:storagePath,original_filename:file.name,mime_type:file.type,created_by:userId}).select("id").single();
+  const ins=await db.from("receipt_documents").insert({facility_id:facility,location_id:location,document_number:docNo.trim(),document_date:docDate,source_name:source.trim()||null,source_document:"SBBK",storage_path:storagePath,original_filename:file.name,mime_type:file.type,ocr_status:ocrText?"needs_review":"pending",ocr_payload:ocrText?{text:ocrText,engine:"tesseract.js",review_required:true}:{},created_by:userId}).select("id").single();
   if(ins.error){await db.storage.from("sbbk-documents").remove([storagePath]);setError(ins.error.message);setSaving(false);return;}
-  setNotice("SBBK berhasil diarsipkan. Lengkapi rincian barang dan pemeriksaan fisik.");setFile(null);setDocNo("");await load();
+  setNotice("SBBK berhasil diarsipkan. Hasil OCR tetap perlu diperiksa dan dicocokkan dengan dokumen asli.");setFile(null);setOcrText("");setDocNo("");await load();
   const fresh=await db.from("receipt_documents").select("id,document_number,document_date,source_name,status,created_at,receipt_lines(id)").eq("id",ins.data.id).single();
   if(fresh.data){setSelected(fresh.data as Receipt);await loadLines(ins.data.id);}
   setSaving(false);
@@ -88,7 +89,7 @@ export default function ReceiptsPage(){
       <div className="receipt-grid2"><label>Tanggal dokumen *<input type="date" required value={docDate} onChange={e=>setDocDate(e.target.value)}/></label><label>Lokasi tujuan *<select required value={location} onChange={e=>setLocation(e.target.value)}><option value="">Pilih lokasi</option>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
       <label>Sumber / instansi pengirim<input value={source} onChange={e=>setSource(e.target.value)}/></label>
       <label className="receipt-upload"><input type="file" accept=".pdf,image/png,image/jpeg,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/><UploadCloud/><b>{file?file.name:"Pilih PDF atau foto SBBK"}</b><span>{file?(file.size/1024/1024).toFixed(2)+" MB · siap diarsipkan":"PDF, JPG, PNG, WebP · maksimal 15 MB"}</span></label>
-      <div className="receipt-hint"><ShieldCheck/> File disimpan privat dan hanya dapat diakses pengguna aktif di fasilitas ini.</div>
+      <div className="receipt-ocr-actions"><button type="button" className="receipt-secondary" disabled={!file||ocrBusy||!file.type.startsWith("image/")} onClick={()=>void runOcr()}>{ocrBusy?<LoaderCircle className="spin"/>:<Search/>} {ocrBusy?"Membaca dokumen...":"Baca teks foto (OCR)"}</button><span>{ocrText?"Teks OCR tersedia ? wajib ditinjau":"OCR tidak mengubah stok secara otomatis"}</span></div>{ocrText&&<label>Hasil OCR ? periksa dengan dokumen asli<textarea className="receipt-ocr-text" value={ocrText} onChange={e=>setOcrText(e.target.value)} rows={7}/></label>}<div className="receipt-hint"><ShieldCheck/> File disimpan privat dan hanya dapat diakses pengguna aktif di fasilitas ini.</div>
       <button className="receipt-primary" disabled={saving||!file||!docNo.trim()||!location}>{saving?<LoaderCircle className="spin"/>:<UploadCloud/>} Simpan dokumen SBBK</button>
      </form>
     </section>
@@ -123,7 +124,7 @@ export default function ReceiptsPage(){
      {selected.status==="posted"&&<div className="receipt-success"><CheckCircle2/> Penerimaan sudah diposting. Saldo kartu stok bertambah berdasarkan jumlah fisik yang disetujui.</div>}
     </div>
    </section>}
-   <div className="receipt-bottom-note"><ShieldCheck/> OCR belum dijalankan otomatis pada versi ini. Data yang dimasukkan tetap berstatus draft dan tidak menambah stok sampai apoteker menyetujui.</div>
+   <div className="receipt-bottom-note"><ShieldCheck/> OCR foto menghasilkan teks bantu yang wajib ditinjau; PDF masih diperiksa manual. OCR tidak membuat rincian stok otomatis. Stok hanya bertambah setelah persetujuan apoteker.</div>
   </section>
   {scanOpen&&<div className="receipt-modal"><section><header><b><Camera/> Pemindai barcode</b><button onClick={stopScan}><X/></button></header><video ref={videoRef} playsInline muted/><p>Arahkan kamera ke barcode kemasan. Pastikan pencahayaan cukup.</p>{scanError&&<div className="receipt-error">{scanError}</div>}<button className="receipt-primary" onClick={stopScan}>Tutup pemindai</button></section></div>}
  </main>;
