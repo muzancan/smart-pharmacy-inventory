@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -98,7 +98,7 @@ export default function DashboardPage() {
 
         {active === "Dashboard" ? (
           <div className="page-content">
-            <div className="page-heading"><div><div className="date-label"><CalendarDays /> RUANG KERJA FARMASI</div><WordReveal as="h1" className="page-title" text="Selamat datang, Administrator ??" /><p>Ringkasan pengelolaan persediaan farmasi UPTD Puskesmas Senayang.</p></div><button className="primary-action" onClick={() => navigate("Stok Opname")}><ClipboardCheck /> Mulai Stock Opname</button></div>
+            <div className="page-heading"><div><div className="date-label"><CalendarDays /> RUANG KERJA FARMASI</div><WordReveal as="h1" className="page-title" text="Selamat datang, Administrator" /><p>Ringkasan pengelolaan persediaan farmasi UPTD Puskesmas Senayang.</p></div><button className="primary-action" onClick={() => navigate("Stok Opname")}><ClipboardCheck /> Mulai Stock Opname</button></div>
             <div className="welcome-banner"><div className="banner-copy"><div className="banner-label">SMART INVENTORY WORKSPACE</div><WordReveal as="h2" className="banner-title" text="Semua persediaan, dalam kendali." /><p>Catat setiap pergerakan stok dengan rapi. Pantau batch dan tanggal kedaluwarsa agar pelayanan tetap optimal.</p><button onClick={() => navigate("Data Obat & BMHP")}>Kelola persediaan <ChevronRight /></button></div><div className="banner-visual"><div className="orb orb-a" /><div className="orb orb-b" /><div className="box-illustration"><PackagePlus /><span>INVENTORY</span></div><div className="float-chip chip-a"><ShieldCheck /> Data terlindungi</div><div className="float-chip chip-b"><Activity /> FEFO ready</div></div></div>
             <DashboardLiveData userId={user.id} />
           </div>
