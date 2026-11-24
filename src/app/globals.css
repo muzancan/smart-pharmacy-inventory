@@ -425,3 +425,58 @@ html.lenis,html.lenis body{height:auto}
 @media(max-width:1050px){.dashboard-data-grid{grid-template-columns:1fr 1fr}.data-panel{padding:18px}}
 @media(max-width:760px){.live-dashboard{gap:16px}.dashboard-data-grid{grid-template-columns:1fr;gap:14px}.data-panel{padding:16px}.chart-wrap{height:220px}.live-section-head{align-items:flex-start;gap:12px}.live-section-head .filter-button{white-space:nowrap}.data-row{gap:9px}.row-main b{font-size:12px}}
 @media(max-width:420px){.live-section-head{flex-direction:column}.live-section-head .filter-button{align-self:flex-start}.data-row{flex-wrap:wrap}.quantity-danger,.quantity-positive,.quantity-negative{margin-left:auto}}
+
+/* SENAPHARM 3.0 — Phase 1: shared application layout foundation */
+:root{
+  --app-sidebar-width:256px;
+  --app-topbar-height:68px;
+  --app-content-max:1560px;
+  --app-gutter:clamp(20px,2.4vw,36px);
+  --surface:#ffffff;
+  --surface-soft:#f7faf8;
+  --border-subtle:#e7eeea;
+  --text-primary:#18312b;
+  --text-secondary:#71827b;
+  --brand-primary:#087e68;
+  --brand-hover:#066b59;
+  --radius-card:14px;
+  --shadow-card:0 2px 10px rgba(20,54,43,.035);
+}
+html{min-width:320px;overflow-x:hidden;scrollbar-gutter:stable}
+body{min-width:320px;overflow-x:hidden;background:#f5f8f6;color:var(--text-primary);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(16,164,134,.24);outline-offset:2px}
+.app-shell{width:100%;min-width:0;min-height:100vh;overflow-x:clip}
+.sidebar{width:var(--app-sidebar-width);min-width:var(--app-sidebar-width);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dbe7e1 transparent}
+.main-area{margin-left:var(--app-sidebar-width);width:calc(100% - var(--app-sidebar-width));min-width:0;max-width:none;overflow-x:clip}
+.topbar{height:var(--app-topbar-height);min-width:0;padding-inline:var(--app-gutter)}
+.page-content{width:100%;max-width:var(--app-content-max);min-width:0;margin-inline:auto;padding:clamp(24px,2.5vw,38px) var(--app-gutter) 48px}
+.page-heading,.section-head,.panel-head{min-width:0}
+.page-heading>div,.section-head>div,.panel-head>div{min-width:0}
+.panel,.stat-card,.welcome-banner,.module-intro,.module-panel{min-width:0;box-shadow:var(--shadow-card)}
+.content-grid{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);min-width:0}
+.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.module-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.module-shortcuts button{min-width:0;display:flex;align-items:center;gap:9px;padding:13px 14px;border:1px solid var(--border-subtle);border-radius:11px;background:var(--surface);color:#31564b;text-align:left;font-size:11px;font-weight:700}
+.module-shortcuts button svg:last-child{margin-left:auto;flex:none}
+@media(max-width:1180px){
+  :root{--app-sidebar-width:238px;--app-gutter:22px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:760px){
+  :root{--app-sidebar-width:0px;--app-topbar-height:60px;--app-gutter:16px}
+  .sidebar{width:256px;min-width:256px;max-width:calc(100vw - 48px);overflow-y:auto}
+  .main-area{margin-left:0;width:100%;min-width:0}
+  .topbar{padding-inline:16px}
+  .page-content{padding:22px 16px 36px}
+  .content-grid,.module-shortcuts{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:761px) and (max-height:760px){
+  .sidebar{padding-top:16px;padding-bottom:14px}
+  .sidebar-brand{padding-bottom:16px}
+  .facility-switch{margin-bottom:16px}
+  .nav-group{margin-bottom:14px}
+  .nav-item{padding-block:9px}
+  .help-card{padding:11px;margin-bottom:10px}
+}
