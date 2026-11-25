@@ -1,4 +1,5 @@
 "use client";
+import LoadingDots from "../LoadingDots";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -106,7 +107,7 @@ export default function DashboardLiveData({ userId }: Props) {
     return { ...batch, name: item?.item_name ?? "Item tidak ditemukan", days };
   });
 
-  if (loading) return <div className="dashboard-feedback"><span className="loader" /> Menyiapkan Command Center SENAPHARM...</div>;
+  if (loading) return <div className="dashboard-feedback"><LoadingDots label="Menyiapkan Command Center SENAPHARM..." /></div>;
 
   return (
     <section className="command-center">

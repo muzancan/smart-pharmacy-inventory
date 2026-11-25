@@ -1,4 +1,5 @@
 "use client";
+import LoadingDots from "../LoadingDots";
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -84,7 +85,7 @@ export default function DashboardPage() {
     setMobile(false);
   }
 
-  if (busy) return <div className="loading-screen"><div className="loader" />Menyiapkan ruang kerja...</div>;
+  if (busy) return <div className="loading-screen"><LoadingDots label="Menyiapkan ruang kerja..." /></div>;
 
   const info = moduleInfo[active];
   const ModuleIcon = info?.icon;

@@ -8,6 +8,7 @@ import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Lightbulb, Package2 } from
 import { createClient } from "@/lib/supabase/client";
 import MolecularParticleField from "./MolecularParticleField";
 import LoginFishField from "./LoginFishField";
+import LoadingDots from "./LoadingDots";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -138,7 +139,7 @@ export default function LoginPage() {
                   <div className="lamp-label-row"><label htmlFor="login-password">PASSWORD</label><Link href="/forgot-password">Lupa password?</Link></div>
                   <div className="lamp-field"><LockKeyhole size={16} /><input id="login-password" type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Masukkan password" /><button type="button" className="lamp-eye" onClick={() => setShow(v => !v)} aria-label={show ? "Sembunyikan password" : "Tampilkan password"}>{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>
                   {error && <div className="lamp-error" role="alert">{error}</div>}
-                  <button className="lamp-submit" disabled={loading}>{loading ? "Memverifikasi..." : "Masuk ke Dashboard"} <span>→</span></button>
+                  <button className="lamp-submit" disabled={loading}>{loading ? <><LoadingDots label="Memverifikasi..." /> </> : <>Masuk ke Dashboard <span>→</span></>}</button>
                 </form>
                 <div className="lamp-secure"><ShieldCheck size={15} /> Login aman dengan Supabase Authentication</div>
                 <div className="lamp-contact">Butuh akses? Hubungi administrator fasilitas Anda.</div>

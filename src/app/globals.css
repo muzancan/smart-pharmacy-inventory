@@ -1089,3 +1089,20 @@ html[data-theme="dark"] .page-mascot-hint{background:#17231e;border-color:#35483
 .login-fish-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity 1.2s ease}
 .lamp-login.is-lit .login-fish-field{opacity:.9}
 @media(prefers-reduced-motion:reduce){.login-fish-field{display:none}}
+
+/* SENAPHARM Uiverse loading animation — isolated component styles */
+.senapharm-uiverse-loader-wrap{display:inline-flex;align-items:center;justify-content:center;gap:13px;vertical-align:middle}
+.senapharm-uiverse-loader{height:30px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.senapharm-uiverse-loader>span{display:block;width:10px;height:10px;border-radius:100%;box-shadow:0 0 10px orange;background:#FFECBA;margin:5px;transform:scale(2);animation:senapharm-heavy-crab-move 1s infinite linear}
+.senapharm-uiverse-loader>span:nth-child(2){animation-delay:.2s}
+.senapharm-uiverse-loader>span:nth-child(3){animation-delay:.3s}
+.senapharm-uiverse-loader>span:nth-child(4){animation-delay:.4s}
+.senapharm-uiverse-loader>span:nth-child(5){animation-delay:.5s}
+@keyframes senapharm-heavy-crab-move{50%{background:#FFBB00;transform:scale(1)}}
+.senapharm-loader-label{font-size:inherit;font-weight:600;white-space:nowrap}
+.lamp-submit .senapharm-uiverse-loader-wrap{gap:10px}
+.lamp-submit .senapharm-uiverse-loader>span{width:8px;height:8px;margin:4px}
+.lamp-submit .senapharm-loader-label{font-size:12px}
+.loading-screen .senapharm-uiverse-loader-wrap,.dashboard-feedback .senapharm-uiverse-loader-wrap{flex-direction:column;gap:10px}
+.loading-screen .senapharm-loader-label,.dashboard-feedback .senapharm-loader-label{font-size:12px;color:inherit}
+@media(prefers-reduced-motion:reduce){.senapharm-uiverse-loader>span{animation:none;transform:scale(1);background:#FFBB00}}
