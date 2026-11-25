@@ -13,7 +13,9 @@ type VisionRow={line_number:number;raw:string;name:string;batch:string;expiry:st
 type Line={id:string;line_number:number;document_item_name:string;document_batch_number:string|null;document_expiry_date:string|null;document_quantity:number;physical_quantity:number|null;unit:string;item_id:string|null;physical_batch_number:string|null;physical_expiry_date:string|null;physical_item_confirmed:boolean;physical_quantity_confirmed:boolean;verification_note:string|null};
 const db=createClient();
 
-const today=new Date().toISOString().slice(0,10);
+const localToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+const today=localToday();
+function isValidCalendarDate(value:string){const m=value.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return false;const y=Number(m[1]),month=Number(m[2]),day=Number(m[3]);const d=new Date(Date.UTC(y,month-1,day));return d.getUTCFullYear()===y&&d.getUTCMonth()===month-1&&d.getUTCDate()===day;}
 // Kontrak kolom SBBK resmi: No | No. Batch | Nama Obat/Barang | Sediaan | Expired | Jumlah Distribusi | Harga Satuan (Rp) | Jumlah (Rp) | Sumber Dana.
 function normalizeMedicineName(value:string){return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/\b(tab|tablet|kap|kapsul|inj|injeksi|mg|ml)\b/g," ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");}
 function matchMasterItem(value:string,items:Item[]){const q=normalizeMedicineName(value);if(!q)return null;let best:Item|null=null,bestScore=0;for(const item of items){const n=normalizeMedicineName(item.item_name+" "+(item.strength||""));const a=new Set(q.split(" ")),b=new Set(n.split(" "));const overlap=[...a].filter(x=>b.has(x)).length;const score=overlap/Math.max(a.size,b.size,1);if(n===q)return {item,score:1};if((n.includes(q)||q.includes(n))&&Math.min(n.length,q.length)>=5&&score>bestScore){best=item;bestScore=Math.max(score,.82);}else if(score>bestScore){best=item;bestScore=score;}}return best&&bestScore>=.55?{item:best,score:bestScore}:null;}
@@ -30,7 +32,7 @@ function validateVisionRow(row:VisionRow,items:Item[],rows:VisionRow[],index:num
  if(match&&match.score<.8)warnings.push("Kecocokan master perlu dipastikan ("+Math.round(match.score*100)+"%).");
  add("Nomor batch",10,!!row.batch.trim()&&/^[A-Z0-9][A-Z0-9./-]{2,24}$/i.test(row.batch.trim()),"Nomor batch kosong atau formatnya mencurigakan; cocokkan dengan dokumen");
  add("Sediaan",10,!!row.form.trim(),"Sediaan kosong");
- const validExpiry=!!row.expiry&&/^\d{4}-\d{2}-\d{2}$/.test(row.expiry)&&!Number.isNaN(Date.parse(row.expiry))&&new Date(row.expiry+"T00:00:00").toISOString().slice(0,10)===row.expiry&&row.expiry>=today;
+ const validExpiry=isValidCalendarDate(row.expiry)&&row.expiry>=today;
  add("Tanggal ED",15,validExpiry,!row.expiry||!/^\d{4}-\d{2}-\d{2}$/.test(row.expiry)?"Tanggal ED belum valid; periksa dokumen asli":row.expiry<today?"Tanggal kedaluwarsa sudah lewat":"Tanggal ED tidak valid; periksa dokumen asli");
  const quantity=Number(row.quantity);
  add("Jumlah distribusi",10,!!row.quantity.trim()&&Number.isFinite(quantity)&&quantity>0&&Number.isInteger(quantity),"Jumlah distribusi harus bilangan bulat lebih dari 0");
