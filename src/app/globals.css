@@ -388,7 +388,7 @@ html.lenis,html.lenis body{height:auto}
 @media(prefers-reduced-motion:reduce){
  .gsap-word{will-change:auto}
 }
-/* SENAPHARM Dashboard 2.0 — live data panels */
+/* SENAPHARM Dashboard 2.0 â live data panels */
 .live-dashboard{display:flex;flex-direction:column;gap:22px}
 .live-section-head{margin-top:2px}
 .dashboard-feedback{min-height:180px;display:flex;align-items:center;justify-content:center;gap:12px;color:#71827d;font-size:14px}
@@ -426,7 +426,7 @@ html.lenis,html.lenis body{height:auto}
 @media(max-width:760px){.live-dashboard{gap:16px}.dashboard-data-grid{grid-template-columns:1fr;gap:14px}.data-panel{padding:16px}.chart-wrap{height:220px}.live-section-head{align-items:flex-start;gap:12px}.live-section-head .filter-button{white-space:nowrap}.data-row{gap:9px}.row-main b{font-size:12px}}
 @media(max-width:420px){.live-section-head{flex-direction:column}.live-section-head .filter-button{align-self:flex-start}.data-row{flex-wrap:wrap}.quantity-danger,.quantity-positive,.quantity-negative{margin-left:auto}}
 
-/* SENAPHARM 3.0 — Phase 1: shared application layout foundation */
+/* SENAPHARM 3.0 â Phase 1: shared application layout foundation */
 :root{
   --app-sidebar-width:256px;
   --app-topbar-height:68px;
@@ -481,7 +481,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .help-card{padding:11px;margin-bottom:10px}
 }
 
-/* SENAPHARM 3.0 — Phase 2: navigation and workspace alignment */
+/* SENAPHARM 3.0 â Phase 2: navigation and workspace alignment */
 .sidebar{position:fixed;inset:0 auto 0 0;height:100dvh;padding:18px 14px 14px;gap:0;border-right:1px solid #e6eeea;background:#fff}
 .sidebar-brand{min-height:54px;padding:2px 8px 18px;flex-shrink:0}
 .sidebar-brand>div:nth-child(2){min-width:0;line-height:1.25}
@@ -515,7 +515,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:760px){.sidebar{width:min(286px,calc(100vw - 48px));min-width:0;max-width:calc(100vw - 48px);height:100dvh;padding:16px 13px 12px;box-shadow:18px 0 48px rgba(18,45,36,.14)}.sidebar.mobile-open{z-index:60}.sidebar nav{padding-bottom:18px}.sidebar-bottom{padding-bottom:env(safe-area-inset-bottom)}.main-area{margin-left:0;width:100%;min-height:100dvh}.topbar{height:60px;min-height:60px;flex-basis:60px;padding-inline:14px;gap:8px}.crumb{margin-left:4px;gap:6px;font-size:10px}.top-actions{gap:10px}.page-heading{align-items:flex-start;flex-direction:column;gap:13px}.page-heading>div{width:100%}.page-heading h1{font-size:24px}.primary-action,.secondary-action{width:100%}.module-intro{align-items:flex-start}}
 @media(max-width:380px){.sidebar{width:calc(100vw - 40px);max-width:calc(100vw - 40px)}.topbar{padding-inline:11px}.top-avatar{width:29px;height:29px}.crumb{font-size:9px}.page-content{padding-inline:13px}}
 
-/* SENAPHARM 3.0 — Phase 3: dashboard composition and responsive data layout */
+/* SENAPHARM 3.0 â Phase 3: dashboard composition and responsive data layout */
 .page-content:has(.live-dashboard){max-width:1480px;padding-top:30px}
 .page-content:has(.live-dashboard)>.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}
 .page-content:has(.live-dashboard)>.page-heading>div{max-width:720px}
@@ -734,7 +734,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .collapse-toggle{display:none}
  .menu-toggle{display:grid}
 }
-/* SENAPHARM 3.2 — polished, persistent sidebar transitions */
+/* SENAPHARM 3.2 â polished, persistent sidebar transitions */
 .sidebar,.main-area{transition:width .32s cubic-bezier(.22,.8,.24,1),margin-left .32s cubic-bezier(.22,.8,.24,1),padding .32s cubic-bezier(.22,.8,.24,1),box-shadow .25s ease}
 .sidebar-brand,.facility-switch,.nav-item,.sidebar-bottom{transition:all .26s cubic-bezier(.22,.8,.24,1)}
 .sidebar-collapsed .sidebar{width:78px;min-width:78px;padding-left:10px;padding-right:10px}
@@ -838,7 +838,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .stat-label{font-size:10px}
  .stat-hint{font-size:9px}
 }
-/* SENAPHARM COMMAND CENTER — full dashboard composition rebuild */
+/* SENAPHARM COMMAND CENTER â full dashboard composition rebuild */
 .page-content:has(.command-center){width:100%;max-width:1680px;margin:0 auto;padding:28px clamp(24px,3.15vw,54px) 42px;gap:0}
 .cc-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 27px;padding:0 0 22px;border-bottom:1px solid #e5ede8}
 .cc-page-title{min-width:0}
@@ -919,14 +919,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:560px){.page-content:has(.command-center){padding:20px 14px 30px}.cc-page-heading{padding-bottom:17px;margin-bottom:20px}.cc-page-heading .page-title{font-size:29px}.cc-page-actions{align-items:stretch;flex-direction:column}.cc-date-chip,.cc-page-heading .primary-action{width:100%;justify-content:center}.cc-overview-title{align-items:flex-start;flex-direction:column}.cc-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cc-kpi{min-height:140px;padding:13px}.cc-kpi-top{margin-bottom:12px}.cc-kpi-value{font-size:25px}.cc-kpi-label{font-size:8px}.cc-kpi-detail{font-size:9px}.cc-panel{padding:16px 14px}.cc-chart{height:205px}.cc-chart-summary{gap:10px}.cc-footer-note{align-items:flex-start;flex-wrap:wrap}.cc-footer-status{margin-left:23px}}
 @media(prefers-reduced-motion:reduce){.cc-kpi,.cc-panel,.cc-kpi:after{transition:none!important}}
 
-/* SENAPHARM molecular particle field — background-only interactive layer */
+/* SENAPHARM molecular particle field â background-only interactive layer */
 .lamp-login{position:relative;isolation:isolate}
 .molecular-particle-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;opacity:.56;mix-blend-mode:screen;transition:opacity 1.1s ease}.lamp-login.is-lit .molecular-particle-field{opacity:.96}
 .lamp-brand,.lamp-stage,.lamp-footer{position:relative;z-index:1}
 .room-glow{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.molecular-particle-field{display:none}}
 
-/* SENAPHARM Dashboard Experience 3.0 — editorial hero layer */
+/* SENAPHARM Dashboard Experience 3.0 â editorial hero layer */
 .command-center{gap:22px}
 .cc-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);align-items:center;min-height:232px;overflow:hidden;border:1px solid #0b806d;border-radius:18px;padding:30px clamp(24px,3.2vw,46px);background:radial-gradient(ellipse at 78% 48%,rgba(44,190,151,.24),transparent 34%),linear-gradient(112deg,#075f53 0%,#087b68 54%,#0b8c72 100%);box-shadow:0 16px 38px rgba(5,105,82,.13)}
 .cc-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(100deg,rgba(2,43,39,.16),transparent 58%),repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 1px,transparent 1px 9px);opacity:.6}
@@ -955,7 +955,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:850px){.cc-hero{grid-template-columns:minmax(0,1fr) 230px;min-height:215px;padding:24px}.cc-hero-visual{width:230px;transform:scale(.86)}}
 @media(max-width:620px){.command-center{gap:17px}.cc-hero{grid-template-columns:minmax(0,1fr);min-height:0;padding:23px 20px 18px}.cc-hero-copy h2{font-size:27px}.cc-hero-copy p{font-size:10px}.cc-hero-meta{flex-wrap:wrap;gap:8px;margin-top:15px}.cc-hero-visual{width:100%;height:155px;transform:scale(.82);margin-top:0}.cc-hero-index{right:14px;bottom:10px}.cc-kpi{min-height:143px;padding:14px}.cc-chart{height:215px}}
 @media(prefers-reduced-motion:reduce){.cc-orbit,.cc-float-tag{animation:none!important}}
-/* SENAPHARM Command Center — visual polish pass 3.1 */
+/* SENAPHARM Command Center â visual polish pass 3.1 */
 .cc-panel{position:relative;isolation:isolate;overflow:hidden}
 .cc-panel:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 100% 0%,rgba(13,151,119,.045),transparent 38%)}
 .cc-panel-head{position:relative;padding-bottom:13px;border-bottom:1px solid #f0f4f1}
@@ -1072,7 +1072,7 @@ html[data-theme="dark"] .inv-error{background:#3a211e;color:#ffc1b8}
 html[data-theme="dark"] .inv-empty span,html[data-theme="dark"] .inv-panel td small{color:#9aafa3}
 html[data-theme="dark"] .theme-toggle{min-height:36px}
 
-/* Interactive fox mascot — authenticated workspace companion */
+/* Interactive fox mascot â authenticated workspace companion */
 .page-mascot-dock{position:fixed;z-index:45;right:clamp(10px,2vw,28px);bottom:clamp(10px,2vh,24px);width:clamp(112px,10vw,154px);display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;filter:drop-shadow(0 8px 18px rgba(20,34,26,.12))}
 .page-mascot-fox{display:block;width:100%;aspect-ratio:1;border:0;border-radius:24px;background-color:transparent;background-image:url("https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/0992446b-d8ae-4de6-ba5a-28b7b1418390.webp");background-size:300% 300%;background-position:50% 50%;background-repeat:no-repeat;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;transform-origin:50% 80%;transition:filter .2s ease}
 .page-mascot-fox:hover{filter:brightness(1.035)}
@@ -1085,12 +1085,12 @@ html[data-theme="dark"] .page-mascot-hint{background:#17231e;border-color:#35483
 @media(max-width:760px){.page-mascot-dock{right:8px;bottom:8px;width:clamp(92px,25vw,118px)}.page-mascot-hint{font-size:9px;padding:5px 8px}}
 @media(prefers-reduced-motion:reduce){.page-mascot-fox.is-poked{animation:none}.page-mascot-fox{transition:none}}
 
-/* Login koi fish — subtle FinSmith-inspired interactive layer, only while lamp is lit */
+/* Login koi fish â subtle FinSmith-inspired interactive layer, only while lamp is lit */
 .login-fish-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity 1.2s ease}
 .lamp-login.is-lit .login-fish-field{opacity:.9}
 @media(prefers-reduced-motion:reduce){.login-fish-field{display:none}}
 
-/* SENAPHARM Uiverse loading animation � isolated component styles */
+/* SENAPHARM Uiverse loading animation  isolated component styles */
 .senapharm-uiverse-loader-wrap{display:inline-flex;align-items:center;justify-content:center;gap:13px;vertical-align:middle}
 .senapharm-uiverse-loader{height:30px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
 .senapharm-uiverse-loader>span{display:block;width:10px;height:10px;border-radius:100%;box-shadow:0 0 10px orange;background:#FFECBA;margin:5px;transform:scale(2);animation:senapharm-heavy-crab-move 1s infinite linear}
@@ -1106,3 +1106,9 @@ html[data-theme="dark"] .page-mascot-hint{background:#17231e;border-color:#35483
 .loading-screen .senapharm-uiverse-loader-wrap,.dashboard-feedback .senapharm-uiverse-loader-wrap{flex-direction:column;gap:10px}
 .loading-screen .senapharm-loader-label,.dashboard-feedback .senapharm-loader-label{font-size:12px;color:inherit}
 @media(prefers-reduced-motion:reduce){.senapharm-uiverse-loader>span{animation:none;transform:scale(1);background:#FFBB00}}
+
+
+/* Keep the floating companion clear of editable SBBK fields on phones. */
+@media(max-width:760px){
+ .page-mascot-dock.is-receipts-page{display:none!important}
+}

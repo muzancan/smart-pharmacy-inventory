@@ -84,7 +84,7 @@ export default function PageMascot() {
 
   const protectedRoute = pathname === "/dashboard" || pathname === "/inventory" || pathname === "/receipts" || pathname.startsWith("/dashboard/");
   if (!protectedRoute || !visible) return null;
-  return <aside className="page-mascot-dock" aria-label="Maskot interaktif SENAPHARM">
+  return <aside className={`page-mascot-dock${pathname === "/receipts" ? " is-receipts-page" : ""}`} aria-label="Maskot interaktif SENAPHARM">
     <span className="page-mascot-hint" aria-live="polite">{reactionLabel || "Hai! Sentuh aku"}</span>
     <button ref={foxRef} className="page-mascot-fox" type="button" aria-label="Sentuh maskot rubah untuk melihat reaksinya" onClick={react} />
   </aside>;
