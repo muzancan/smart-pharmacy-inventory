@@ -1112,3 +1112,8 @@ html[data-theme="dark"] .page-mascot-hint{background:#17231e;border-color:#35483
 @media(max-width:760px){
  .page-mascot-dock.is-receipts-page{display:none!important}
 }
+
+/* Shared page-surface tokens: ensure standalone modules follow the selected theme. */
+:root{--app-bg:#f5f8f6;--text-muted:#81958c;--input-bg:#fff}
+html[data-theme="dark"]{--app-bg:#0d1412;--surface:#151f1b;--surface-soft:#1b2923;--border-subtle:#2b3d34;--text-primary:#e6efeb;--text-secondary:#a8bbb1;--text-muted:#82968c;--input-bg:#101916}
+html[data-theme="dark"] body{background:var(--app-bg);color:var(--text-primary)}
