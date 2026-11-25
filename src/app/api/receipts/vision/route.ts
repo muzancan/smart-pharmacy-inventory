@@ -265,7 +265,7 @@ export async function POST(request: NextRequest) {
         const normalize = (field: string, value: unknown) => {
           const text = String(value ?? "").trim().toLocaleLowerCase("id-ID");
           return ["quantity", "unit_price", "total_price"].includes(field)
-            ? text.replace(/[.\s]/g, "").replace(",", ".")
+            ? text.replace(/\.(?=\d{3}(?:[.,]|$))/g, "").replace(",", ".").replace(/\s/g, "")
             : text.normalize("NFKC").replace(/\s+/g, " ");
         };
         const secondRows = new Map<number, any>(secondResult.rows.map((row: any, index: number) => [Number(row.line_number) || index + 1, row]));
