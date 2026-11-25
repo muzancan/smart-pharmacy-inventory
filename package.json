@@ -19,8 +19,7 @@
     "pdfjs-dist": "^6.5.438",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "recharts": "^3.11.1",
-    "tesseract.js": "^7.0.0"
+    "recharts": "^3.11.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
