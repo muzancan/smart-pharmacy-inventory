@@ -38,6 +38,86 @@ const schema = {
 
 const extractionPrompt = `Analisis SBBK farmasi Indonesia dengan kemampuan visual AI. Baca seluruh halaman dan seluruh baris tabel. Urutan kolom: No, No. Batch, Nama Obat/Barang, Sediaan, Expired/ED, Jumlah Distribusi, Harga Satuan (Rp), Jumlah (Rp), Sumber Dana. Ambil hanya nilai yang benar-benar terlihat. Jangan menebak atau melengkapi digit kabur; jika tidak terbaca isi string kosong. Pertahankan nomor batch alfanumerik persis. Tanggal lengkap yang jelas menjadi YYYY-MM-DD; tanggal bulan/tahun saja kosongkan. Angka quantity/harga/total berupa digit tanpa simbol mata uang atau pemisah ribuan, desimal gunakan titik. Satu objek rows untuk setiap barang, jangan masukkan header atau total rekap sebagai barang. documentText berisi ringkasan header dan catatan ketidakjelasan. pageCount jumlah halaman.`;
 
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+type GeminiAttempt = {
+  ok: boolean;
+  status: number;
+  payload: any;
+  message: string;
+};
+
+async function callGemini(model: string, key: string, mimeType: string, base64: string): Promise<GeminiAttempt> {
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              { text: extractionPrompt },
+              { inline_data: { mime_type: mimeType, data: base64 } }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: schema,
+            temperature: 0.1,
+            maxOutputTokens: 12000
+          }
+        }),
+        signal: AbortSignal.timeout(35000)
+      }
+    );
+
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return {
+        ok: false,
+        status: response.status,
+        payload,
+        message: String(payload?.error?.message || "Layanan Gemini tidak dapat memproses dokumen.")
+      };
+    }
+    return { ok: true, status: response.status, payload, message: "" };
+  } catch (error) {
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    return {
+      ok: false,
+      status: timedOut ? 504 : 503,
+      payload: null,
+      message: timedOut ? "Waktu respons Gemini habis." : "Koneksi ke layanan Gemini terputus."
+    };
+  }
+}
+
+function isRetryable(result: GeminiAttempt) {
+  if (RETRYABLE_STATUS.has(result.status)) return true;
+  const message = result.message.toLowerCase();
+  return /high demand|overload|temporar|try again|unavailable|rate limit|resource_exhausted/.test(message);
+}
+
+function friendlyProviderError(result: GeminiAttempt) {
+  const message = result.message.toLowerCase();
+  if (result.status === 429 || /resource_exhausted|quota/.test(message)) {
+    return "Kuota atau batas permintaan Gemini sedang tercapai. Tunggu sebentar lalu coba lagi.";
+  }
+  if (result.status === 503 || /high demand|overload|unavailable/.test(message)) {
+    return "Server Gemini sedang padat. Sistem sudah mencoba ulang dan model cadangan; silakan coba lagi beberapa saat.";
+  }
+  if (result.status === 504 || /waktu respons/.test(message)) {
+    return "Analisis melewati batas waktu. Coba dokumen dengan ukuran lebih kecil atau ulangi beberapa saat lagi.";
+  }
+  if (result.status === 400) return "Format permintaan ditolak Gemini. Periksa format dokumen dan konfigurasi model.";
+  if (result.status === 401 || result.status === 403) return "Gemini menolak autentikasi. Periksa konfigurasi API key pada environment Vercel.";
+  if (result.status === 404) return "Model Gemini tidak tersedia untuk API key ini. Periksa GEMINI_VISION_MODEL pada environment Vercel.";
+  return "Gemini Vision belum berhasil menganalisis dokumen. Silakan coba lagi.";
+}
+
 export async function POST(request: NextRequest) {
   try {
     const cookieStore = await cookies();
@@ -62,7 +142,10 @@ export async function POST(request: NextRequest) {
 
     const key = process.env.GEMINI_API_KEY;
     if (!key) {
-      return NextResponse.json({ error: "Gemini Vision belum dikonfigurasi. Tambahkan GEMINI_API_KEY pada environment server lalu redeploy." }, { status: 503 });
+      return NextResponse.json({
+        error: "Gemini Vision belum dikonfigurasi. Tambahkan GEMINI_API_KEY pada environment server lalu redeploy.",
+        retryable: false
+      }, { status: 503 });
     }
 
     const form = await request.formData();
@@ -74,48 +157,90 @@ export async function POST(request: NextRequest) {
     if (file.size > 15 * 1024 * 1024) return NextResponse.json({ error: "Ukuran dokumen maksimal 15 MB." }, { status: 400 });
 
     const bytes = Buffer.from(await file.arrayBuffer());
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_VISION_MODEL || "gemini-3.8-flash"}:generateContent`,
-      {
-        method: "POST",
-        headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            role: "user",
-            parts: [
-              { text: extractionPrompt },
-              { inline_data: { mime_type: file.type, data: bytes.toString("base64") } }
-            ]
-          }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: schema,
-            temperature: 0.1,
-            maxOutputTokens: 12000
-          }
-        }),
-        signal: AbortSignal.timeout(110000)
-      }
-    );
+    const base64 = bytes.toString("base64");
+    const primaryModel = process.env.GEMINI_VISION_MODEL || "gemini-3.8-flash";
+    const fallbackModel = process.env.GEMINI_VISION_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+    const models = [primaryModel, ...(fallbackModel !== primaryModel ? [fallbackModel] : [])];
+    let lastFailure: GeminiAttempt | null = null;
+    let attempts = 0;
+    let successfulPayload: any = null;
+    let successfulModel = "";
 
-    const payload = await response.json();
-    if (!response.ok) {
-      const message = payload?.error?.message || "Layanan Gemini Vision gagal.";
-      return NextResponse.json({ error: message }, { status: response.status === 429 ? 429 : 502 });
+    // Maximum three calls overall: retry the primary once, then use one fallback attempt.
+    for (const [modelIndex, model] of models.entries()) {
+      const attemptsForModel = modelIndex === 0 ? 2 : 1;
+      for (let attemptIndex = 0; attemptIndex < attemptsForModel; attemptIndex++) {
+        attempts += 1;
+        const result = await callGemini(model, key, file.type, base64);
+        if (result.ok) {
+          successfulPayload = result.payload;
+          successfulModel = model;
+          break;
+        }
+        lastFailure = result;
+        console.error("[SENAPHARM AI Vision]", {
+          model,
+          status: result.status,
+          attempt: attempts,
+          message: result.message.slice(0, 240)
+        });
+        if (!isRetryable(result)) break;
+        if (attemptIndex < attemptsForModel - 1) await sleep(1200);
+      }
+      if (successfulPayload) break;
+      if (lastFailure && !isRetryable(lastFailure)) break;
+      if (modelIndex === 0 && models.length > 1) await sleep(700);
     }
 
-    const outputText = payload?.candidates?.[0]?.content?.parts
+    if (!successfulPayload) {
+      const failure = lastFailure || {
+        ok: false, status: 503, payload: null, message: "Layanan Gemini tidak merespons."
+      };
+      const status = failure.status === 429 ? 429 : failure.status === 504 ? 504 : 503;
+      return NextResponse.json({
+        error: friendlyProviderError(failure),
+        code: failure.status,
+        retryable: isRetryable(failure),
+        attempts
+      }, { status });
+    }
+
+    const outputText = successfulPayload?.candidates?.[0]?.content?.parts
       ?.map((part: { text?: string }) => part.text || "")
       .join("")
       .trim();
 
     if (!outputText) {
-      return NextResponse.json({ error: "Gemini tidak mengembalikan hasil. Coba unggah ulang dokumen yang lebih jelas." }, { status: 502 });
+      return NextResponse.json({
+        error: "Gemini tidak mengembalikan hasil. Coba unggah ulang dokumen yang lebih jelas.",
+        retryable: true,
+        attempts
+      }, { status: 502 });
     }
 
-    const result = JSON.parse(outputText);
-    return NextResponse.json({ ...result, engine: "gemini-vision" });
+    let result: any;
+    try {
+      result = JSON.parse(outputText);
+    } catch {
+      return NextResponse.json({
+        error: "Hasil AI tidak berbentuk data yang valid. Ulangi analisis; dokumen asli tetap aman.",
+        retryable: true,
+        attempts
+      }, { status: 502 });
+    }
+
+    return NextResponse.json({
+      ...result,
+      engine: "gemini-vision",
+      model: successfulModel,
+      attempts
+    });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Kesalahan saat menganalisis SBBK." }, { status: 500 });
+    console.error("[SENAPHARM AI Vision] Request failed:", error);
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    return NextResponse.json({
+      error: timedOut ? "Permintaan analisis melewati batas waktu. Silakan coba lagi." : "Terjadi kesalahan internal saat menyiapkan analisis SBBK.",
+      retryable: true
+    }, { status: timedOut ? 504 : 500 });
   }
 }

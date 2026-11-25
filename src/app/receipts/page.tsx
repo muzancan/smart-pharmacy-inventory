@@ -69,7 +69,7 @@ export default function ReceiptsPage(){
  useEffect(()=>()=>{streamRef.current?.getTracks().forEach(t=>t.stop())},[]); function numericCell(value:string){const t=value.replace(/[^0-9,.-]/g,"");if(t.includes(",")&&t.includes("."))return t.replaceAll(".","").replace(",",".");if(t.includes(","))return t.replace(",",".");if(t.includes(".")&&t.split(".").slice(1).every(x=>x.length===3))return t.replaceAll(".","");return t;}
  async function runVision(inputFile:File|null=file){
   const activeFile=inputFile;if(!activeFile)return;
-  setVisionBusy(true);setVisionStatus("Mengirim dokumen ke Gemini Vision...");setError("");setVisionRows([]);setVisionSummary("");
+  setVisionBusy(true);setVisionStatus("Mengirim dokumen ke Gemini Vision...");setError("");
   try{
    const form=new FormData();form.append("file",activeFile);
    const response=await fetch("/api/receipts/vision",{method:"POST",body:form});
@@ -81,7 +81,7 @@ export default function ReceiptsPage(){
     form:r.form||"",unit_price:numericCell(r.unit_price||""),total_price:numericCell(r.total_price||""),
     funding:r.funding||"",verified:false
    }));
-   setVisionRows(rows);setVisionPageCount(Number(result.pageCount)||1);setVisionStatus(rows.length?"Analisis selesai: "+rows.length+" baris ditemukan.":"Analisis selesai, tetapi Gemini tidak menemukan baris barang.");
+   setVisionRows(rows);setVisionPageCount(Number(result.pageCount)||1);setVisionStatus(rows.length?"Analisis selesai: "+rows.length+" baris ditemukan."+(result.model?" ("+result.model+")":""):"Analisis selesai, tetapi Gemini tidak menemukan baris barang.");
    const summary=[result.documentText||"", "AI Vision — "+(result.pageCount||1)+" halaman — "+rows.length+" baris"].filter(Boolean).join("\n");
    setVisionSummary(summary);
    if(result.documentNumber)setDocNo(result.documentNumber);
@@ -90,7 +90,7 @@ export default function ReceiptsPage(){
    setNotice(rows.length
     ?"AI Vision berhasil menganalisis "+(result.pageCount||1)+" halaman dan menyusun "+rows.length+" baris SBBK. Periksa setiap kolom terhadap dokumen asli sebelum verifikasi."
     :"AI Vision belum menemukan rincian barang. Pastikan dokumen SBBK jelas dan tabel terlihat utuh.");
-  }catch(e){const message="AI Vision gagal: "+(e instanceof Error?e.message:"Kesalahan pemrosesan");setVisionStatus(message);setError(message);}
+  }catch(e){const message="AI Vision gagal: "+(e instanceof Error?e.message:"Kesalahan pemrosesan");setVisionStatus(message+" Dokumen tetap tersimpan di formulir; preview sebelumnya tidak dihapus. Tekan Analisis SBBK untuk mencoba lagi.");setError(message);}
   finally{setVisionBusy(false);}
  }
 
