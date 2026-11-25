@@ -41,3 +41,30 @@
  .receipt-footer-actions{display:block}
  .receipt-bottom-note{align-items:flex-start;font-size:11px}
 }
+
+/* Mobile OCR preview: render each SBBK row as a readable card */
+@media(max-width:560px){
+ .receipt-ocr-table-wrap{overflow:visible;border:0;background:transparent}
+ .receipt-ocr-table{width:100%;min-width:0;border:0;border-collapse:separate;border-spacing:0 12px}
+ .receipt-ocr-table thead{display:none}
+ .receipt-ocr-table tbody{display:grid;gap:12px}
+ .receipt-ocr-table tr{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #dce8e3;border-radius:13px;overflow:hidden;background:#fff}
+ .receipt-ocr-table td{display:grid;grid-template-columns:105px minmax(0,1fr);align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid #edf2ef;min-width:0}
+ .receipt-ocr-table td:last-child{border-bottom:0}
+ .receipt-ocr-table td:before{font-size:11px;font-weight:700;color:#64756f;line-height:1.35}
+ .receipt-ocr-table td:nth-child(1):before{content:'No.'}
+ .receipt-ocr-table td:nth-child(2):before{content:'No. Batch'}
+ .receipt-ocr-table td:nth-child(3):before{content:'Nama Obat / Barang'}
+ .receipt-ocr-table td:nth-child(4):before{content:'Sediaan'}
+ .receipt-ocr-table td:nth-child(5):before{content:'Expired'}
+ .receipt-ocr-table td:nth-child(6):before{content:'Jumlah / Satuan'}
+ .receipt-ocr-table td:nth-child(7):before{content:'Harga Satuan'}
+ .receipt-ocr-table td:nth-child(8):before{content:'Jumlah (Rp)'}
+ .receipt-ocr-table td:nth-child(9):before{content:'Sumber Dana'}
+ .receipt-ocr-table td:nth-child(10):before{content:'Verifikasi'}
+ .receipt-ocr-table td input,.receipt-ocr-table td select{width:100%;min-width:0;max-width:100%;font-size:13px}
+ .receipt-ocr-table td:nth-child(3){grid-template-columns:1fr}
+ .receipt-ocr-table td:nth-child(3):before{margin-bottom:2px}
+ .receipt-ocr-table td:nth-child(10){grid-template-columns:1fr}
+ .receipt-ocr-table td:nth-child(10):before{margin-bottom:2px}
+}
