@@ -337,3 +337,34 @@
 .receipt-ocr-table td:nth-child(3)>input{width:100%!important;min-width:0!important;margin:0!important;height:38px!important;white-space:nowrap!important}
 .receipt-ocr-table td:nth-child(3)>select{display:none!important}
 @media(max-width:900px){.receipt-ocr-table td:nth-child(3)>input{height:42px!important}}
+
+/* OCR row actions: compact, consistent and responsive */
+.receipt-ocr-table{table-layout:fixed}
+.receipt-ocr-table th:last-child,.receipt-ocr-table td.receipt-row-actions{width:196px;min-width:196px}
+.receipt-ocr-table td.receipt-row-actions{padding:8px 7px!important;white-space:normal!important;vertical-align:middle}
+.receipt-action-group{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.receipt-action-group button{min-width:0;min-height:32px;padding:6px 8px;border:1px solid transparent;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font:700 10px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.receipt-action-group button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 3px 9px #183b2b12}
+.receipt-action-group button:focus-visible{outline:3px solid #16866d35;outline-offset:2px}
+.receipt-action-group button svg{width:13px;height:13px;flex:none}
+.receipt-action-verify{grid-column:1/-1;background:#e7f5ef;border-color:#cce9dc;color:#16734f}
+.receipt-action-verify:hover:not(:disabled){background:#d9f0e5}
+.receipt-action-verify:disabled{opacity:.75;cursor:default}
+.receipt-action-verified{grid-column:1/-1;background:#dff4e8;border-color:#c6e9d5;color:#167044;cursor:default!important}
+.receipt-action-edit{background:#edf3ff;border-color:#dce7ff;color:#3564a5}
+.receipt-action-edit:hover:not(:disabled){background:#e2ecff}
+.receipt-action-delete{background:#fff1f0;border-color:#ffe0dd;color:#b54740}
+.receipt-action-delete:hover:not(:disabled){background:#ffe6e3}
+.receipt-ocr-table input:disabled,.receipt-ocr-table select:disabled{background:#f5f7f6!important;color:#718078!important;border-color:#e8eeeb!important;opacity:1;cursor:default}
+@media(max-width:700px){
+ .receipt-ocr-table td.receipt-row-actions{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ .receipt-ocr-table td.receipt-row-actions:before{content:'Aksi baris'!important;margin:0!important}
+ .receipt-action-group{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .receipt-action-group button{min-height:40px;padding:7px 5px;font-size:11px}
+ .receipt-action-verify,.receipt-action-verified{grid-column:auto}
+ .receipt-action-group button svg{width:14px;height:14px}
+}
+@media(max-width:380px){
+ .receipt-action-group{gap:5px}
+ .receipt-action-group button{font-size:10px;gap:4px}
+}
