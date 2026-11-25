@@ -49,7 +49,7 @@ const verificationPrompt = (candidate: any) => [
   "KANDIDAT PEMBACAAN PERTAMA:",
   JSON.stringify(candidate),
   "Baca ulang gambar sumber dan keluarkan hasil pembacaan independen."
-].join("\\n");
+].join("\n");
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -83,7 +83,7 @@ async function callGemini(model: string, key: string, mimeType: string, base64: 
             maxOutputTokens: 12000
           }
         }),
-        signal: AbortSignal.timeout(35000)
+        signal: AbortSignal.timeout(25000)
       }
     );
 
