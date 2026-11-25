@@ -13,6 +13,23 @@
 .receipt-form label,.receipt-line-form label{font-size:12px}
 .receipt-form input,.receipt-form select,.receipt-line-form input{font-size:14px;min-height:44px}
 @media(max-width:850px){.receipt-page{left:0;width:100%;max-width:100%}}
+
+/* Focused single-column receipt workflow with expandable archive */
+.receipt-wrap{max-width:1120px;margin:0 auto;padding-top:36px}
+.receipt-layout{display:block}
+.receipt-upload-card{width:100%;max-width:900px;margin:0 auto}
+.receipt-upload-card .receipt-form{grid-template-columns:1fr 1fr;column-gap:16px;align-items:end}
+.receipt-upload-card .receipt-form>label:first-child,.receipt-upload-card .receipt-form>label:nth-of-type(3),.receipt-upload-card .receipt-upload,.receipt-upload-card .receipt-ocr-actions,.receipt-upload-card .receipt-hint,.receipt-upload-card .receipt-primary{grid-column:1/-1}
+.receipt-upload-card .receipt-form>div.receipt-grid2{grid-column:1/-1}
+.receipt-history-bar{max-width:900px;margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;color:#718096;font-size:12px}
+.receipt-history-toggle{display:inline-flex;align-items:center;gap:9px;border:1px solid #dce9e4;background:#fff;color:#246b58;border-radius:10px;padding:10px 14px;font:700 12px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 3px 12px #1c344008}
+.receipt-history-toggle>span:not(.receipt-history-chevron){display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:#e9f5f0;color:#176e58}
+.receipt-history-chevron{font-size:17px;line-height:1}
+.receipt-history-panel{max-width:900px;margin:18px auto 0;animation:receipt-reveal .22s ease-out}
+.receipt-history-panel .receipt-list{max-height:420px}
+.receipt-detail{max-width:1120px;margin:20px auto 0}
+@keyframes receipt-reveal{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.receipt-wrap{padding:24px 14px 40px}.receipt-upload-card .receipt-form{grid-template-columns:1fr}.receipt-upload-card .receipt-form>*{grid-column:1/-1}.receipt-history-bar{align-items:flex-start;flex-direction:column}.receipt-history-toggle{width:100%;justify-content:center}}
 @media(max-width:560px){
  .receipt-top{height:auto;min-height:58px;padding:10px 16px;align-items:stretch;flex-direction:column;gap:8px}
  .receipt-top>button{min-height:36px;align-self:flex-start;font-size:14px}

@@ -25,7 +25,7 @@ function extractSbbkMetadata(text:string){
 export default function ReceiptsPage(){
  const router=useRouter(),videoRef=useRef<HTMLVideoElement>(null),streamRef=useRef<MediaStream|null>(null);
  const [userId,setUserId]=useState(""),[facility,setFacility]=useState(""),[role,setRole]=useState(""),[locations,setLocations]=useState<Location[]>([]),[items,setItems]=useState<Item[]>([]),[receipts,setReceipts]=useState<Receipt[]>([]),[selected,setSelected]=useState<Receipt|null>(null),[lines,setLines]=useState<Line[]>([]);
- const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[query,setQuery]=useState("");
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[query,setQuery]=useState(""),[showHistory,setShowHistory]=useState(false);
  const [file,setFile]=useState<File|null>(null),[ocrText,setOcrText]=useState(""),[ocrBusy,setOcrBusy]=useState(false),[ocrProgress,setOcrProgress]=useState(0),[ocrProgressTotal,setOcrProgressTotal]=useState(0),[ocrRows,setOcrRows]=useState<OcrRow[]>([]),[docNo,setDocNo]=useState(""),[docDate,setDocDate]=useState(today),[source,setSource]=useState(""),[location,setLocation]=useState("");
  const [itemId,setItemId]=useState(""),[itemName,setItemName]=useState(""),[batch,setBatch]=useState(""),[expiry,setExpiry]=useState(""),[qty,setQty]=useState(""),[unit,setUnit]=useState("tablet"),[physicalQty,setPhysicalQty]=useState(""),[note,setNote]=useState("");
  const [scanOpen,setScanOpen]=useState(false),[scanError,setScanError]=useState(""),[scannedBarcode,setScannedBarcode]=useState("");
@@ -154,9 +154,10 @@ export default function ReceiptsPage(){
   <header className="receipt-top"><button onClick={()=>router.push("/dashboard")}><ArrowLeft size={17}/> Dashboard</button><div className="receipt-top-actions"><ThemeToggle/><span><ShieldCheck size={16}/> SENAPHARM · UPTD Puskesmas Senayang</span></div></header>
   <section className="receipt-wrap">
    <div className="receipt-heading"><div><div className="receipt-kicker">MANAJEMEN PERSEDIAAN / INBOUND</div><h1>Penerimaan Barang</h1><p>Arsipkan SBBK, periksa barang fisik, dan catat penerimaan ke kartu stok digital.</p></div><div className="receipt-heading-icon"><Package/></div></div>
+   <div className="receipt-history-bar"><span>Kelola dokumen SBBK dan pemeriksaan barang dalam satu tempat.</span><button type="button" className="receipt-history-toggle" onClick={()=>setShowHistory(v=>!v)}><Clock3 size={16}/>{showHistory?"Tutup riwayat":"Riwayat penerimaan"}<span>{receipts.length}</span><span className="receipt-history-chevron">{showHistory?"−":"+"}</span></button></div>
    {notice&&<div className="receipt-notice"><CheckCircle2/>{notice}<button onClick={()=>setNotice("")}><X/></button></div>}{error&&<div className="receipt-error">{error}</div>}
    <div className="receipt-layout">
-    <section className="receipt-card">
+    <section className="receipt-card receipt-upload-card">
      <div className="receipt-card-head"><div><span className="receipt-step">01 · DOKUMEN</span><h2>Upload SBBK</h2><p>Simpan dokumen sumber sebelum memasukkan rincian barang.</p></div><FileText/></div>
      <form onSubmit={createReceipt} className="receipt-form">
       <label>Nomor dokumen SBBK *<input required value={docNo} onChange={e=>setDocNo(e.target.value)} placeholder="968/SBBK-BPFAK/XI/2026"/></label>
@@ -170,12 +171,12 @@ export default function ReceiptsPage(){
      
 
     </section>
-    <section className="receipt-card receipt-list-card">
-     <div className="receipt-card-head"><div><span className="receipt-step">02 · DAFTAR</span><h2>Riwayat penerimaan</h2><p>Pilih dokumen untuk melanjutkan pemeriksaan.</p></div><button className="receipt-icon-btn" onClick={()=>void load()} title="Muat ulang"><RefreshCw/></button></div>
-     <div className="receipt-search"><Search/><input placeholder="Cari nomor dokumen..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
-     <div className="receipt-list">{receipts.filter(r=>r.document_number.toLowerCase().includes(query.toLowerCase())).map(r=><button key={r.id} className={"receipt-row "+(selected?.id===r.id?"selected":"")} onClick={()=>void openReceipt(r)}><span className="receipt-file-icon"><FileText/></span><span className="receipt-row-main"><b>{r.document_number}</b><small>{r.document_date} · {r.source_name||"Sumber tidak diisi"}</small><small>{r.receipt_lines?.length||0} rincian barang</small></span><span className={"receipt-status "+r.status}>{statusLabel(r.status)}</span><Eye/></button>)}{receipts.length===0&&<div className="receipt-empty"><FileText/><b>Belum ada penerimaan</b><span>Upload SBBK pertama untuk memulai.</span></div>}</div>
-    </section>
    </div>
+   {showHistory&&<section className="receipt-card receipt-history-panel">
+    <div className="receipt-card-head"><div><span className="receipt-step">ARSIP DOKUMEN</span><h2>Riwayat penerimaan</h2><p>Pilih dokumen untuk melanjutkan pemeriksaan.</p></div><button className="receipt-icon-btn" onClick={()=>void load()} title="Muat ulang"><RefreshCw/></button></div>
+    <div className="receipt-search"><Search/><input placeholder="Cari nomor dokumen..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
+    <div className="receipt-list">{receipts.filter(r=>r.document_number.toLowerCase().includes(query.toLowerCase())).map(r=><button key={r.id} className={"receipt-row "+(selected?.id===r.id?"selected":"")} onClick={()=>void openReceipt(r)}><span className="receipt-file-icon"><FileText/></span><span className="receipt-row-main"><b>{r.document_number}</b><small>{r.document_date} · {r.source_name||"Sumber tidak diisi"}</small><small>{r.receipt_lines?.length||0} rincian barang</small></span><span className={"receipt-status "+r.status}>{statusLabel(r.status)}</span><Eye/></button>)}{receipts.length===0&&<div className="receipt-empty"><FileText/><b>Belum ada penerimaan</b><span>Upload SBBK pertama untuk memulai.</span></div>}</div>
+   </section>}
    {selected&&<section className="receipt-card receipt-detail">
     <div className="receipt-card-head"><div><span className="receipt-step">03 · VERIFIKASI FISIK</span><h2>{selected.document_number}</h2><p>Masukkan rincian sesuai dokumen, lalu cocokkan dengan barang yang benar-benar diterima.</p></div><span className={"receipt-status "+selected.status}>{statusLabel(selected.status)}</span></div>
     {selected.status==="draft"||selected.status==="rejected"?<>
