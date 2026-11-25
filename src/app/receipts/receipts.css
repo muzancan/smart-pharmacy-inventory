@@ -368,3 +368,40 @@
  .receipt-action-group{gap:5px}
  .receipt-action-group button{font-size:10px;gap:4px}
 }
+
+/* Smart OCR Validation ? row quality, warnings and compact actions */
+.receipt-ocr-table th:nth-child(10){min-width:190px}
+.receipt-ocr-table th:nth-child(11){min-width:164px}
+.receipt-ocr-table td.receipt-validation-cell{min-width:190px;vertical-align:top}
+.receipt-validation{display:grid;gap:4px;min-width:0}
+.receipt-validation>b{display:inline-flex;width:max-content;max-width:100%;padding:4px 7px;border-radius:6px;font-size:9px;line-height:1.35}
+.receipt-validation .is-valid{background:#e6f5ed;color:#16734f}
+.receipt-validation .is-warning{background:#fff5df;color:#956814}
+.receipt-validation .is-invalid{background:#fff0ee;color:#ad453c}
+.receipt-validation small{display:block;white-space:normal;font-size:9px;line-height:1.35;color:#738294}
+.receipt-validation small.validation-error{color:#b34c43}
+.receipt-validation small.validation-warning{color:#9a741f}
+.receipt-validation-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 2px 2px;color:#62756c;font-size:10px}
+.receipt-validation-legend span{display:inline-flex;align-items:center;gap:5px}
+.receipt-validation-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.receipt-validation-legend .valid-dot{background:#26966a}
+.receipt-validation-legend .warning-dot{background:#d69a26}
+.receipt-validation-legend .invalid-dot{background:#d65c50}
+.receipt-validation-legend small{flex-basis:100%;color:#85918d;line-height:1.45}
+.receipt-action-group{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.receipt-action-group button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:31px;padding:0 7px;border:1px solid transparent;border-radius:7px;font:700 9px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;transition:.18s}
+.receipt-action-group button svg{width:12px;height:12px}
+.receipt-action-group button:disabled{opacity:.42;cursor:not-allowed}
+.receipt-action-verify{background:#e7f4ee;color:#176d4e;border-color:#d3eade!important}
+.receipt-action-verified{background:#dff3e8;color:#126b48;border-color:#c7e8d6!important}
+.receipt-action-edit{background:#edf3fb;color:#426b9c;border-color:#dce7f5!important}
+.receipt-action-delete{background:#fff0ee;color:#b34c42;border-color:#f6dedb!important}
+@media(max-width:700px){
+ .receipt-ocr-table td:nth-child(10){grid-template-columns:minmax(0,1fr)!important}
+ .receipt-ocr-table td:nth-child(10):before{content:'Validasi'!important}
+ .receipt-ocr-table td:nth-child(11){grid-template-columns:minmax(0,1fr)!important}
+ .receipt-ocr-table td:nth-child(11):before{content:'Aksi'!important}
+ .receipt-ocr-table td:nth-child(11) .receipt-action-group{justify-content:flex-start}
+ .receipt-action-group{gap:6px}
+ .receipt-action-group button{min-height:36px;padding:0 10px;font-size:10px}
+}
