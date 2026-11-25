@@ -405,3 +405,54 @@
  .receipt-action-group{gap:6px}
  .receipt-action-group button{min-height:36px;padding:0 10px;font-size:10px}
 }
+
+/* === PENERIMAAN BARANG — visual system ported from supplied reference === */
+.receipt-page{background:#f4f7f6!important;color:#12302b!important;font-family:'Plus Jakarta Sans',system-ui,sans-serif!important}
+.receipt-top{background:#fff!important;border-bottom:1px solid #e3ece8!important}
+.receipt-top button{color:#42645a!important}
+.receipt-top-actions>span{color:#0f766e!important}
+.receipt-wrap{width:calc(100% - 48px)!important;max-width:1200px!important;padding-top:30px!important}
+.receipt-heading{margin-bottom:14px!important}
+.receipt-kicker,.receipt-step{color:#0f766e!important;letter-spacing:1.2px!important}
+.receipt-heading h1{font:800 clamp(28px,3vw,36px) 'Plus Jakarta Sans',sans-serif!important;letter-spacing:-1.1px!important;color:#12302b!important}
+.receipt-heading p,.receipt-card-head p{color:#647b73!important}
+.receipt-heading-icon{background:#e4f3ee!important;color:#0f766e!important;border-radius:16px!important}
+.receipt-history-bar{background:#fff!important;border:1px solid #e2ece7!important;border-radius:12px!important;box-shadow:0 3px 14px #12302b08!important}
+.receipt-history-toggle{border-color:#d7e8e1!important;color:#0f766e!important;background:#fafffd!important;box-shadow:none!important}
+.receipt-upload-card,.receipt-history-panel,.receipt-detail{border:1px solid #dfeae5!important;border-radius:16px!important;box-shadow:0 8px 28px #12302b08!important;background:#fff!important}
+.receipt-upload-card{padding:24px!important}
+.receipt-card-head h2{font:700 19px 'Plus Jakarta Sans',sans-serif!important;color:#12302b!important}
+.receipt-form label,.receipt-line-form label{color:#38564c!important;font-family:'Plus Jakarta Sans',sans-serif!important}
+.receipt-form input,.receipt-form select,.receipt-line-form input,.receipt-checks input:not([type=checkbox]){border-color:#dce8e2!important;background:#fbfdfc!important;border-radius:8px!important;color:#243e35!important;font-family:'Plus Jakarta Sans',sans-serif!important}
+.receipt-form input:focus,.receipt-form select:focus,.receipt-line-form input:focus{border-color:#0f9b80!important;box-shadow:0 0 0 3px #0f9b8017!important}
+.receipt-upload{border:1.5px dashed #a9d3c5!important;background:#f6fbf9!important;border-radius:12px!important}
+.receipt-upload svg{color:#0f8b72!important}
+.receipt-primary{background:#0f766e!important;border-radius:9px!important;font:700 12px 'Plus Jakarta Sans',sans-serif!important}
+.receipt-primary:hover{background:#0b625b!important}
+.receipt-secondary{background:#e7f3ee!important;color:#176b58!important;border-radius:9px!important}
+.receipt-hint{background:#f2f8f5!important;color:#60786e!important;border:1px solid #e5f0eb!important}
+.receipt-ocr-review{background:#fff!important;border:1px solid #dceae3!important;border-radius:13px!important;padding:16px!important}
+.receipt-ocr-review .receipt-lines-head{padding-bottom:12px!important;border-bottom:1px solid #e8efeb!important}
+.receipt-ocr-review .receipt-lines-head b{font:700 13px 'Plus Jakarta Sans',sans-serif!important;color:#173b31!important}
+.receipt-ocr-review .receipt-lines-head span{color:#72867e!important}
+.receipt-ocr-table-wrap{border:1px solid #e2ece7!important;border-radius:10px!important;background:#fff!important}
+.receipt-ocr-table{table-layout:auto!important;min-width:1450px!important;font-family:'Plus Jakarta Sans',sans-serif!important}
+.receipt-ocr-table th{background:#eef5f1!important;color:#36594d!important;border-bottom:1px solid #dce9e2!important;font-size:10px!important;padding:11px 9px!important}
+.receipt-ocr-table td{border-bottom:1px solid #eaf0ed!important;padding:8px!important}
+.receipt-ocr-table input,.receipt-ocr-table select{border:1px solid #dce7e1!important;background:#f9fbfa!important;border-radius:7px!important;height:36px!important;color:#2d493f!important;font:11px 'Plus Jakarta Sans',sans-serif!important}
+.receipt-ocr-table input:disabled{opacity:1!important;color:#526b61!important;background:#f3f7f5!important}
+.receipt-validation b{font-family:'Plus Jakarta Sans',sans-serif!important}
+.receipt-row-actions button{border-radius:7px!important}
+.receipt-validation-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 2px 2px;color:#62776e;font:10px 'Plus Jakarta Sans',sans-serif}
+.receipt-validation-legend small{flex-basis:100%;line-height:1.5;color:#788a82}
+.receipt-notice{background:#eef8f2!important;color:#176b4d!important}
+.receipt-error{background:#fff2f0!important;color:#a83e35!important}
+.receipt-detail{margin-top:18px!important}
+.receipt-line-form{background:#f7faf8!important;border-color:#e4eee9!important}
+.receipt-status{font-family:'Plus Jakarta Sans',sans-serif!important}
+@media(max-width:760px){
+ .receipt-wrap{width:calc(100% - 24px)!important;padding-top:22px!important}
+ .receipt-upload-card{padding:15px!important}
+ .receipt-ocr-review{padding:10px!important}
+ .receipt-ocr-table{min-width:1450px!important}
+}
