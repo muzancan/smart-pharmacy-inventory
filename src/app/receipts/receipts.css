@@ -39,3 +39,40 @@
 @media(max-width:420px){.receipt-heading{display:block}.receipt-heading-actions{justify-content:flex-start;margin-top:12px}.receipt-sticky-actions button{font-size:10px}.receipt-upload-card{padding:16px}}
 
 .receipt-master-link-select{display:block;width:100%;min-width:180px;margin-top:6px;padding:7px 9px;border:1px solid #cfe3da;border-radius:8px;background:#f7fbf9;color:#245b4a;font:inherit;font-size:11px;line-height:1.4}.receipt-master-link-select:disabled{opacity:.65;background:#f2f5f3}.receipt-master-link-select:focus{outline:2px solid #70b7a1;outline-offset:1px}
+
+
+/* Mobile-first SBBK review cards: keep every extracted field visible and readable. */
+.receipt-master-linked{display:block;color:var(--rp-green)!important;font-weight:800}
+.receipt-master-unlinked{display:block;color:var(--rp-yellow)!important;font-weight:800}
+.receipt-score-note{display:block;color:var(--rp-muted)}
+@media(max-width:560px){
+ .receipt-ocr-table-wrap{overflow:visible;border:0;background:transparent}
+ .receipt-ocr-table{width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+ .receipt-ocr-table thead{display:none}
+ .receipt-ocr-table tbody{display:grid;gap:14px;padding:0}
+ .receipt-ocr-table tr,.receipt-ocr-table tr.is-editing{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;border:1px solid var(--rp-line);border-radius:16px;background:var(--rp-card);box-shadow:0 4px 14px #0000000a}
+ .receipt-ocr-table td,.receipt-ocr-table tr.is-editing td{display:grid;grid-column:auto;grid-template-columns:1fr;gap:6px;min-width:0;padding:0;border:0;align-content:start}
+ .receipt-ocr-table td::before{content:attr(data-label);display:block;color:var(--rp-muted);font-size:10px;line-height:1.3;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+ .receipt-ocr-table td:nth-child(1){display:none}
+ .receipt-ocr-table td:nth-child(2),.receipt-ocr-table td:nth-child(3),.receipt-ocr-table td:nth-child(4),.receipt-ocr-table td:nth-child(5),.receipt-ocr-table td:nth-child(6),.receipt-ocr-table td:nth-child(7),.receipt-ocr-table td:nth-child(8),.receipt-ocr-table td:nth-child(9),.receipt-ocr-table td:nth-child(10),.receipt-ocr-table td:nth-child(11){display:grid}
+ .receipt-ocr-table td:nth-child(3),.receipt-ocr-table td:nth-child(10),.receipt-ocr-table td:nth-child(11){grid-column:1/-1}
+ .receipt-ocr-table td input,.receipt-ocr-table td select{width:100%;min-width:0;min-height:44px;height:auto;padding:10px 11px;border:1px solid var(--rp-line);border-radius:10px;font-size:13px;line-height:1.35}
+ .receipt-ocr-table td input:disabled{padding:10px 11px;border-color:transparent;background:#20312d;color:var(--rp-text);opacity:1}
+ .receipt-master-link-select{min-width:0!important;margin-top:4px!important;min-height:46px!important;background:var(--rp-bg)!important;color:var(--rp-text)!important}
+ .receipt-validation{min-width:0;gap:7px;padding:10px;border-radius:11px;background:var(--rp-bg)}
+ .receipt-validation>b{font-size:12px}
+ .receipt-validation small{font-size:11px;overflow-wrap:anywhere}
+ .receipt-action-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .receipt-action-group button{justify-content:center;min-width:0;min-height:44px;padding:8px 5px;font-size:11px}
+ .receipt-action-group button span{white-space:nowrap}
+ .receipt-action-group svg{width:15px;height:15px;flex:none}
+ .receipt-lines-head{gap:6px}
+ .receipt-validation-legend{gap:10px}
+}
+@media(max-width:380px){
+ .receipt-ocr-table tr,.receipt-ocr-table tr.is-editing{grid-template-columns:1fr}
+ .receipt-ocr-table td:nth-child(3),.receipt-ocr-table td:nth-child(10),.receipt-ocr-table td:nth-child(11){grid-column:1}
+ .receipt-action-group{grid-template-columns:1fr}
+ .receipt-action-group button{justify-content:flex-start;padding-inline:12px}
+}
+:root[data-theme=dark] .receipt-page .receipt-ocr-table td input:disabled{background:#20312d;color:var(--rp-text)}
