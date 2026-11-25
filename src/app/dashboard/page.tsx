@@ -78,6 +78,8 @@ export default function DashboardPage() {
     if (label === "Data Obat & BMHP") { router.push("/inventory"); return; }
     if (label === "Penerimaan") { router.push("/receipts"); return; }
     if (label === "Pengeluaran") { router.push("/issues"); return; }
+    if (label === "Kartu Stok") { router.push("/stock-card"); return; }
+    if (label === "Stok Opname") { router.push("/stock-opname"); return; }
     setActive(label);
     setMobile(false);
   }
@@ -89,7 +91,7 @@ export default function DashboardPage() {
 
   return (
     <div className={collapsed ? "app-shell sidebar-collapsed" : "app-shell"}>
-      <motion.aside initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.42, ease: "easeOut" }} className={mobile ? "sidebar mobile-open" : "sidebar"}>
+      <aside className={mobile ? "sidebar mobile-open" : "sidebar"}>
         <div className="sidebar-brand">
           <div className="brand-mark"><Package /></div>
           <div><b>SMART PHARMACY</b><small>INVENTORY SYSTEM</small></div>
@@ -118,7 +120,7 @@ export default function DashboardPage() {
           <div className="help-card"><ShieldCheck /><b>Butuh bantuan?</b><p>Hubungi administrator sistem untuk bantuan akses.</p><button onClick={() => navigate("Pengaturan")}>Pusat Bantuan <ChevronRight /></button></div>
           <div className="profile-row"><div className="avatar">AD</div><div className="profile-info"><b>{user?.email?.split("@")[0] || "Administrator"}</b><small>Administrator</small></div><button onClick={logout} title="Keluar"><LogOut /></button></div>
         </div>
-      </motion.aside>
+      </aside>
 
       <main className="main-area">
         <header className="topbar">
