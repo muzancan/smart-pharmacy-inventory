@@ -109,6 +109,22 @@ export default function ReceiptsPage(){
   }catch{return [];}
  }
 
+ async function detectSbbkColumnBoundaries(page:HTMLCanvasElement){
+  try{
+   const cv=await getOpenCv(),src=cv.imread(page),gray=new cv.Mat(),binary=new cv.Mat(),vertical=new cv.Mat();
+   cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+   cv.adaptiveThreshold(gray,binary,255,cv.ADAPTIVE_THRESH_MEAN_C,cv.THRESH_BINARY_INV,31,9);
+   const kernel=cv.getStructuringElement(cv.MORPH_RECT,new cv.Size(1,Math.max(40,Math.round(page.height*.075))));
+   cv.morphologyEx(binary,vertical,cv.MORPH_OPEN,kernel);
+   const pixels=vertical.data as Uint8Array,fromY=Math.round(page.height*.24),toY=Math.round(page.height*.98),minCount=Math.round((toY-fromY)*.42),candidates:number[]=[];
+   for(let x=Math.round(page.width*.02);x<Math.round(page.width*.99);x++){let count=0;for(let y=fromY;y<toY;y++)if(pixels[y*page.width+x]>0)count++;if(count>=minCount)candidates.push(x);}
+   const clusters:number[][]=[];for(const x of candidates){const last=clusters[clusters.length-1];if(last&&x-last[last.length-1]<=3)last.push(x);else clusters.push([x]);}
+   const lines=clusters.map(c=>Math.round(c.reduce((a,v)=>a+v,0)/c.length));
+   src.delete();gray.delete();binary.delete();vertical.delete();kernel.delete();
+   return lines.length===10?lines.map(x=>x/page.width):[];
+  }catch{return [];}
+ }
+
  async function recognize(source:CanvasImageSource,width:number,height:number,pageNo:number,photo:boolean,worker:Awaited<ReturnType<typeof import("tesseract.js").createWorker>>,structured:OcrRow[],pages:string[]){
   const original=document.createElement("canvas");original.width=width;original.height=height;const originalCtx=original.getContext("2d");if(!originalCtx)throw new Error("Canvas tidak tersedia.");originalCtx.fillStyle="#fff";originalCtx.fillRect(0,0,width,height);originalCtx.drawImage(source,0,0,width,height);
   const page=photo?await rectifyPhotoCanvas(original):original;const pageWidth=page.width,pageHeight=page.height;await worker.setParameters({tessedit_pageseg_mode:3 as unknown as import("tesseract.js").PSM,preserve_interword_spaces:"1",user_defined_dpi:"300"});const fullPageRead=await worker.recognize(page);const fullPageText=fullPageRead.data.text||"";
@@ -117,15 +133,17 @@ export default function ReceiptsPage(){
   const rowCount=rowBoundaries.length-1;setOcrProgress(0);setOcrProgressTotal(rowCount);
   // Golden SBBK layout (after perspective correction): No | Batch | Nama | Sediaan | ED | Jumlah | Harga | Total | Sumber Dana.
   // Keep the narrow No. column separate so its digits never leak into Batch or Nama.
-  const columns=[.108,.21,.409,.474,.551,.617,.725,.835,.936];const rows:OcrRow[]=[];
+  const detectedColumns=await detectSbbkColumnBoundaries(page);
+  // Gunakan garis vertikal dari dokumen asli; fallback hanya bila grid tidak terdeteksi utuh.
+  const cellEdges=detectedColumns.length===10?detectedColumns:[.045,.105,.22,.43,.49,.56,.64,.77,.88,.985];
+  const rows:OcrRow[]=[];
   await worker!.setParameters({tessedit_pageseg_mode:11 as unknown as import("tesseract.js").PSM,preserve_interword_spaces:"1",user_defined_dpi:"300"});
   for(let i=0;i<rowCount;i++){
    setOcrProgress(i+1);const y0=Math.max(0,rowBoundaries[i]+2),y1=Math.min(pageHeight,rowBoundaries[i+1]-2);const rowCanvas=document.createElement("canvas");rowCanvas.width=pageWidth;rowCanvas.height=Math.max(1,y1-y0);const rowCtx=rowCanvas.getContext("2d");if(!rowCtx)continue;rowCtx.fillStyle="#fff";rowCtx.fillRect(0,0,rowCanvas.width,rowCanvas.height);rowCtx.drawImage(page,0,y0,pageWidth,rowCanvas.height,0,0,pageWidth,rowCanvas.height);
    const read=await worker!.recognize(rowCanvas);const words=wordsFromOcr(read.data).filter(w=>w.text?.trim()&&(w.confidence??0)>=8);const cells=Array.from({length:9},()=>[] as OcrWord[]);
-   for(const word of words){const x=((word.bbox.x0+word.bbox.x1)/2)/pageWidth;const col=columns.findIndex(edge=>x<edge);if(col>=0)cells[col].push(word);}
+   for(const word of words){const x=((word.bbox.x0+word.bbox.x1)/2)/pageWidth;const col=cellEdges.findIndex((edge,j)=>j<9&&x>=edge&&x<cellEdges[j+1]);if(col>=0)cells[col].push(word);}
    const c=cells.map(cleanOcrCell);
-   // Pass 2: re-read weak/empty cells independently at higher scale. Numeric columns use a strict character whitelist.
-   const cellEdges=[0,.108,.21,.409,.474,.551,.617,.725,.835,.936,1];
+   // Baca ulang sel per kolom sesuai garis tabel yang terdeteksi dari dokumen ini.
    for(let col=0;col<9;col++){
     const confidence=cells[col].length?cells[col].reduce((sum,w)=>sum+(w.confidence??0),0)/cells[col].length:0;
     if(c[col]&&confidence>=48)continue;
