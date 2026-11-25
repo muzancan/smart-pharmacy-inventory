@@ -171,7 +171,7 @@ export async function POST(request: NextRequest) {
 
     const bytes = Buffer.from(await file.arrayBuffer());
     const base64 = bytes.toString("base64");
-    const primaryModel = process.env.GEMINI_VISION_MODEL || "gemini-3.8-flash";
+    const primaryModel = "gemini-3.8-flash"; // SENAPHARM primary vision model; do not let stale env override the upgrade.
     const fallbackModel = process.env.GEMINI_VISION_FALLBACK_MODEL || "gemini-3.5-flash-lite";
     const models = [primaryModel, ...(fallbackModel !== primaryModel ? [fallbackModel] : [])];
     let lastFailure: GeminiAttempt | null = null;
