@@ -77,7 +77,7 @@ export default function ReceiptsPage(){
    if(!response.ok)throw new Error(result.error||"AI Vision gagal membaca dokumen.");
    const rows:VisionRow[]=(result.rows||[]).map((r:{line_number?:number;name?:string;batch?:string;form?:string;expiry?:string;quantity?:string;unit?:string;unit_price?:string;total_price?:string;funding?:string;raw?:string},i:number)=>({
     line_number:Number(r.line_number)||i+1,raw:r.raw||"",name:r.name||"",batch:r.batch||"",expiry:r.expiry||"",
-    quantity:numericCell(r.quantity||""),unit:r.unit||((r.form||"").toLowerCase()),item_id:null,
+    quantity:numericCell(r.quantity||""),unit:r.unit||((r.form||"").toLowerCase()),item_id:(()=>{const exactMatch=matchMasterItem(r.name||"",items);return exactMatch?.score===1?exactMatch.item.id:null;})(),
     form:r.form||"",unit_price:numericCell(r.unit_price||""),total_price:numericCell(r.total_price||""),
     funding:r.funding||"",verified:false
    }));
