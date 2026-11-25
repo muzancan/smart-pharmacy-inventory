@@ -76,3 +76,10 @@
  .receipt-action-group button{justify-content:flex-start;padding-inline:12px}
 }
 :root[data-theme=dark] .receipt-page .receipt-ocr-table td input:disabled{background:#20312d;color:var(--rp-text)}
+
+
+/* SENAPHARM Smart Recognition Engine */
+.receipt-auto-linked{display:block;margin-top:7px;color:var(--rp-green,#79d7b2);font-size:11px;font-weight:750;line-height:1.45}
+.receipt-add-master-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:8px 11px;border:1px dashed var(--rp-line);border-radius:9px;background:transparent;color:var(--rp-accent);font-size:12px;font-weight:750;cursor:pointer}
+.receipt-add-master-link:hover{background:var(--rp-bg)}
+.receipt-master-link-select{max-width:100%;overflow:hidden;text-overflow:ellipsis}
