@@ -327,3 +327,13 @@
  .receipt-ocr-table td:nth-child(3),.receipt-ocr-table td:nth-child(10){grid-template-columns:minmax(0,1fr)!important}
  .receipt-ocr-table td input,.receipt-ocr-table td select{height:42px!important;font-size:14px!important}
 }
+
+/* Single-line SBBK-style item name with master autocomplete */
+.receipt-ocr-table td:nth-child(3)>input{width:100%!important;min-width:0!important;margin:0!important;height:38px!important;white-space:nowrap!important}
+.receipt-ocr-table td:nth-child(3)>select{display:none!important}
+@media(max-width:900px){.receipt-ocr-table td:nth-child(3)>input{height:42px!important}}
+
+/* Single-line SBBK-style item name with master autocomplete */
+.receipt-ocr-table td:nth-child(3)>input{width:100%!important;min-width:0!important;margin:0!important;height:38px!important;white-space:nowrap!important}
+.receipt-ocr-table td:nth-child(3)>select{display:none!important}
+@media(max-width:900px){.receipt-ocr-table td:nth-child(3)>input{height:42px!important}}
