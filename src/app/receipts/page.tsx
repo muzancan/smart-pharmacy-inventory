@@ -219,13 +219,12 @@ export default function ReceiptsPage(){
  return <main className="receipt-page">
   <header className="receipt-top"><button onClick={()=>router.push("/dashboard")}><ArrowLeft size={17}/> Dashboard</button><div className="receipt-top-actions"><ThemeToggle/><span><ShieldCheck size={16}/> SENAPHARM Ã‚Â· UPTD Puskesmas Senayang</span></div></header>
   <section className="receipt-wrap">
-   <div className="receipt-heading"><div><div className="receipt-kicker">MANAJEMEN PERSEDIAAN / INBOUND</div><h1>Penerimaan Barang</h1><p>Arsipkan SBBK, periksa barang fisik, dan catat penerimaan ke kartu stok digital.</p></div><div className="receipt-heading-icon"><Package/></div></div>
-   <div className="receipt-history-bar"><span>Kelola dokumen SBBK dan pemeriksaan barang dalam satu tempat.</span><button type="button" className="receipt-history-toggle" onClick={()=>setShowHistory(v=>!v)}><Clock3 size={16}/>{showHistory?"Tutup riwayat":"Riwayat penerimaan"}<span>{receipts.length}</span><span className="receipt-history-chevron">{showHistory?"Ã¢Ë†â€™":"+"}</span></button></div>
+   <div className="receipt-heading"><div><h1>Penerimaan</h1>{file&&<p>{docNo||"Nomor SBBK belum diisi"}{docDate?" · "+docDate:""}</p>}</div><div className="receipt-heading-actions"><button type="button" className="receipt-history-toggle" onClick={()=>setShowHistory(v=>!v)}><Clock3 size={16}/>{showHistory?"Tutup riwayat":"Riwayat"} <span>{receipts.length}</span></button>{file&&<button type="button" className="receipt-change-file" onClick={()=>{setFile(null);setOcrRows([]);setOcrText("");}}>Ganti file</button>}</div></div>
    {notice&&<div className="receipt-notice"><CheckCircle2/>{notice}<button onClick={()=>setNotice("")}><X/></button></div>}{error&&<div className="receipt-error">{error}</div>}
    <div className="receipt-layout">
     <section className="receipt-card receipt-upload-card">
      <div className="receipt-card-head"><div><span className="receipt-step">01 Ã‚Â· DOKUMEN</span><h2>Upload SBBK</h2><p>Simpan dokumen sumber sebelum memasukkan rincian barang.</p></div><FileText/></div>
-     <form onSubmit={createReceipt} className="receipt-form">
+     <form id="receipt-create-form" onSubmit={createReceipt} className="receipt-form">
       <label>Nomor dokumen SBBK *<input required value={docNo} onChange={e=>setDocNo(e.target.value)} placeholder="968/SBBK-BPFAK/XI/2026"/></label>
       <div className="receipt-grid2"><label>Tanggal dokumen *<input type="date" required value={docDate} onChange={e=>setDocDate(e.target.value)}/></label><label>Lokasi tujuan *<select required value={location} onChange={e=>setLocation(e.target.value)}><option value="">Pilih lokasi</option>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
       <label>Sumber / instansi pengirim<input value={source} onChange={e=>setSource(e.target.value)}/></label>
@@ -238,6 +237,8 @@ export default function ReceiptsPage(){
 
     </section>
    </div>
+   {file&&ocrRows.length>0&&<section className="receipt-summary-grid"><article><small>Baris terbaca</small><b>{ocrRows.length}</b></article><article><small>Total nilai</small><b>Rp {ocrRows.reduce((sum,row)=>sum+(Number(row.total_price)||0),0).toLocaleString("id-ID")}</b></article><article className={ocrRows.some((row,i)=>{const v=validateOcrRow(row,items,ocrRows,i);return v.errors.length||v.warnings.length;})?"needs-review":""}><small>Perlu ditinjau</small><b>{ocrRows.filter((row,i)=>{const v=validateOcrRow(row,items,ocrRows,i);return v.errors.length||v.warnings.length;}).length}</b></article></section>}
+   {file&&ocrRows.length>0&&<div className="receipt-sticky-actions"><span>{ocrRows.filter((row,i)=>validateOcrRow(row,items,ocrRows,i).errors.length===0).length} dari {ocrRows.length} baris siap diverifikasi</span><button type="button" onClick={()=>setOcrRows(rows=>rows.map((row,i)=>validateOcrRow(row,items,rows,i).errors.length===0?{...row,verified:true,editing:false}:row))}>Verifikasi yang lengkap</button><button type="submit" form="receipt-create-form" disabled={saving||!docNo.trim()||!location||ocrRows.some(row=>!row.verified)}>Simpan draft</button></div>}
    {showHistory&&<section className="receipt-card receipt-history-panel">
     <div className="receipt-card-head"><div><span className="receipt-step">ARSIP DOKUMEN</span><h2>Riwayat penerimaan</h2><p>Pilih dokumen untuk melanjutkan pemeriksaan.</p></div><button className="receipt-icon-btn" onClick={()=>void load()} title="Muat ulang"><RefreshCw/></button></div>
     <div className="receipt-search"><Search/><input placeholder="Cari nomor dokumen..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
