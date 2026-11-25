@@ -38,22 +38,18 @@ const schema = {
 
 const extractionPrompt = `Anda adalah sistem ekstraksi dokumen farmasi. Baca dokumen SBBK dari gambar/PDF secara teliti. Tabel memiliki kolom berurutan: No | No. Batch | Nama Obat/Barang | Sediaan | Expired/ED | Jumlah Distribusi | Harga Satuan (Rp) | Jumlah (Rp) | Sumber Dana.\n\nATURAN PENTING:\n1. Ekstrak satu objek rows untuk SETIAP baris barang, pertahankan nomor baris asli; jangan hilangkan baris dan jangan membuat baris dari header/total. Periksa urutan baris dari atas ke bawah.\n2. Jangan menukar kolom. Nomor batch harus diambil hanya dari kolom No. Batch; nama barang hanya dari kolom Nama Obat/Barang; sediaan hanya dari kolom Sediaan; ED hanya dari kolom Expired/ED.\n3. Pertahankan nama obat, kekuatan, bentuk sediaan, nomor batch, sumber dana, dan digit sebagaimana tercetak. Jangan menyimpulkan nama atau batch dari pengetahuan farmasi.\n4. Normalisasi ED: hasilkan YYYY-MM-DD. Jika dokumen hanya menampilkan YYYY-MM atau MM/YYYY, gunakan hari terakhir pada bulan tersebut sebagai tanggal ED dan catat format sumber pada raw. Jika angka berupa serial tanggal Excel yang jelas, konversi ke tanggal kalender (sistem tanggal Excel 1900). Jika tidak yakin, isi expiry kosong dan catat teks sumber persis di raw. Jangan mengarang tanggal.\n5. Normalisasi angka Indonesia: hilangkan titik pemisah ribuan dan ubah koma desimal menjadi titik. Contoh 6.000 menjadi 6000; 336,33 menjadi 336.33; 2.017.980,00 menjadi 2017980.00. Jangan menggeser digit antar kolom.\n6. quantity adalah jumlah distribusi, unit_price adalah harga satuan, total_price adalah jumlah rupiah pada kolom Jumlah (Rp). Salin nilai yang terlihat; jangan menghitung untuk mengganti nilai dokumen.\n7. Untuk setiap baris, raw harus memuat transkripsi ringkas satu baris sesuai urutan kolom agar dapat diaudit. Jika satu karakter tidak jelas, tandai [tidak terbaca] di raw dan kosongkan hanya field terkait.\n8. documentText memuat nomor dokumen, tanggal, instansi pengirim, tujuan, dan catatan kualitas/ketidakjelasan. pageCount adalah jumlah halaman. Jangan menambahkan data yang tidak terlihat.`;
 
-const verificationPrompt = (candidate: any) => \`Anda adalah pemeriksa dokumen kedua yang independen. Baca GAMBAR/PDF SBBK yang sama dari awal, jangan menganggap transkripsi kandidat benar. Kandidat hanya petunjuk untuk menemukan baris, bukan sumber kebenaran.
-
-Tugas:
-1. Hitung dan transkripsikan ulang setiap baris barang dari dokumen asli. Pertahankan urutan, jangan menghilangkan atau menambah baris.
-2. Periksa setiap kolom secara visual sesuai batas kolom: No Batch, Nama Obat/Barang, Sediaan, ED, Jumlah Distribusi, Harga Satuan, Jumlah Rupiah, Sumber Dana.
-3. Bandingkan hasil baca Anda dengan kandidat berikut dan koreksi hanya jika gambar jelas mendukung koreksi. Jangan salin kandidat secara otomatis.
-4. Jangan menebak karakter yang kabur. Kosongkan field tersebut dan jelaskan pada raw.
-5. Untuk angka Indonesia, pertahankan digit dan normalisasi 6.000 menjadi 6000; 336,33 menjadi 336.33; 2.017.980,00 menjadi 2017980.00.
-6. Keluaran harus mengikuti schema JSON yang sama. raw harus memuat transkripsi ringkas dari gambar asli, bukan mengulang kandidat.
-7. Jangan menghitung untuk mengganti angka dokumen; hanya lakukan pemeriksaan aritmetika sebagai kontrol.
-
-KANDIDAT PEMBACAAN PERTAMA:
-\${JSON.stringify(candidate)}
-
-Sekarang baca ulang gambar sumber dan keluarkan hasil yang sudah Anda verifikasi.\`;
-
+const verificationPrompt = (candidate: any) => [
+  "Anda adalah pemeriksa dokumen kedua yang independen. Baca gambar/PDF SBBK yang sama dari awal. Kandidat hanya petunjuk, bukan sumber kebenaran.",
+  "Hitung dan transkripsikan ulang setiap baris barang dari dokumen asli. Pertahankan urutan dan jangan menghilangkan atau menambah baris.",
+  "Periksa setiap kolom sesuai batas tabel: nomor batch, nama barang, sediaan, ED, jumlah distribusi, harga satuan, jumlah rupiah, sumber dana.",
+  "Bandingkan pembacaan Anda dengan kandidat dan koreksi hanya jika gambar jelas mendukung koreksi. Jangan salin kandidat secara otomatis.",
+  "Jangan menebak karakter kabur. Kosongkan field tersebut dan jelaskan pada raw.",
+  "Normalisasi angka Indonesia: 6.000 menjadi 6000; 336,33 menjadi 336.33; 2.017.980,00 menjadi 2017980.00.",
+  "Keluarkan JSON sesuai schema. raw harus berisi transkripsi dari gambar asli, bukan mengulang kandidat.",
+  "KANDIDAT PEMBACAAN PERTAMA:",
+  JSON.stringify(candidate),
+  "Baca ulang gambar sumber dan keluarkan hasil pembacaan independen."
+].join("\\n");
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
