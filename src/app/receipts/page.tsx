@@ -19,26 +19,34 @@ function normalizeMedicineName(value:string){return value.toLowerCase().normaliz
 function matchMasterItem(value:string,items:Item[]){const q=normalizeMedicineName(value);if(!q)return null;let best:Item|null=null,bestScore=0;for(const item of items){const n=normalizeMedicineName(item.item_name+" "+(item.strength||""));const a=new Set(q.split(" ")),b=new Set(n.split(" "));const overlap=[...a].filter(x=>b.has(x)).length;const score=overlap/Math.max(a.size,b.size,1);if(n===q)return {item,score:1};if((n.includes(q)||q.includes(n))&&Math.min(n.length,q.length)>=5&&score>bestScore){best=item;bestScore=Math.max(score,.82);}else if(score>bestScore){best=item;bestScore=score;}}return best&&bestScore>=.55?{item:best,score:bestScore}:null;}
 function validateVisionRow(row:VisionRow,items:Item[],rows:VisionRow[],index:number){
  const errors:string[]=[],warnings:string[]=[];
+ const checks:{label:string;weight:number;passed:boolean;message:string}[]=[];
+ const add=(label:string,weight:number,passed:boolean,message:string)=>{checks.push({label,weight,passed,message});if(!passed)errors.push(message);};
  if(row.review_flags?.length)warnings.push(...row.review_flags);
- if(!row.name.trim())errors.push("Nama obat/barang belum terbaca");
- const selectedItem=row.item_id?items.find(x=>x.id===row.item_id):undefined;const match=selectedItem?{item:selectedItem,score:1}:matchMasterItem(row.name,items);
- if(!row.item_id)errors.push(match?"Pilih master yang disarankan":"Belum cocok dengan master obat/BMHP");
- if(!row.batch.trim())errors.push("Nomor batch kosong");
- else if(!/^[A-Z0-9][A-Z0-9./-]{2,24}$/i.test(row.batch.trim()))errors.push("Format nomor batch mencurigakan; cocokkan dengan dokumen");
- if(!row.form.trim())errors.push("Sediaan kosong");
- if(!row.expiry||!/^\d{4}-\d{2}-\d{2}$/.test(row.expiry))errors.push("Tanggal ED belum valid; periksa dokumen asli");
- else if(row.expiry<today)errors.push("Tanggal kedaluwarsa sudah lewat");
- if(!row.quantity.trim()||!Number.isFinite(Number(row.quantity))||Number(row.quantity)<=0)errors.push("Jumlah distribusi harus lebih dari 0");
- else if(!Number.isInteger(Number(row.quantity)))errors.push("Jumlah distribusi harus bilangan utuh; periksa kemungkinan pemisah ribuan terbaca sebagai desimal");
- if(!row.unit_price.trim()||!Number.isFinite(Number(row.unit_price))||Number(row.unit_price)<=0)errors.push("Harga satuan belum valid");
- if(!row.total_price.trim()||!Number.isFinite(Number(row.total_price))||Number(row.total_price)<=0)errors.push("Jumlah rupiah belum valid");
- if(row.quantity&&row.unit_price&&row.total_price){const expected=Number(row.quantity)*Number(row.unit_price),actual=Number(row.total_price);if(Number.isFinite(expected)&&Math.abs(expected-actual)>Math.max(2,expected*.005))errors.push("Jumlah (Rp) tidak sesuai hasil Jumlah Distribusi × Harga Satuan; periksa digit dan pemisah angka");}
- if(!row.funding.trim())errors.push("Sumber dana kosong");
+ add("Nama obat/barang",15,!!row.name.trim(),"Nama obat/barang belum terbaca");
+ const selectedItem=row.item_id?items.find(x=>x.id===row.item_id):undefined;
+ const match=selectedItem?{item:selectedItem,score:1}:matchMasterItem(row.name,items);
+ // Master linkage is an operational mapping step, not evidence that OCR misread the SBBK.
+ if(!row.item_id)warnings.push(match?"Master disarankan tersedia; konfirmasi/tautkan master barang.":"Belum ditautkan ke master obat/BMHP; ini tidak mengurangi skor pembacaan dokumen.");
+ if(match&&match.score<.8)warnings.push("Kecocokan master perlu dipastikan ("+Math.round(match.score*100)+"%).");
+ add("Nomor batch",10,!!row.batch.trim()&&/^[A-Z0-9][A-Z0-9./-]{2,24}$/i.test(row.batch.trim()),"Nomor batch kosong atau formatnya mencurigakan; cocokkan dengan dokumen");
+ add("Sediaan",10,!!row.form.trim(),"Sediaan kosong");
+ const validExpiry=!!row.expiry&&/^\d{4}-\d{2}-\d{2}$/.test(row.expiry)&&!Number.isNaN(Date.parse(row.expiry))&&new Date(row.expiry+"T00:00:00").toISOString().slice(0,10)===row.expiry&&row.expiry>=today;
+ add("Tanggal ED",15,validExpiry,!row.expiry||!/^\d{4}-\d{2}-\d{2}$/.test(row.expiry)?"Tanggal ED belum valid; periksa dokumen asli":row.expiry<today?"Tanggal kedaluwarsa sudah lewat":"Tanggal ED tidak valid; periksa dokumen asli");
+ const quantity=Number(row.quantity);
+ add("Jumlah distribusi",10,!!row.quantity.trim()&&Number.isFinite(quantity)&&quantity>0&&Number.isInteger(quantity),"Jumlah distribusi harus bilangan bulat lebih dari 0");
+ const unitPrice=Number(row.unit_price),totalPrice=Number(row.total_price);
+ add("Harga satuan",10,!!row.unit_price.trim()&&Number.isFinite(unitPrice)&&unitPrice>0,"Harga satuan belum valid");
+ add("Jumlah rupiah",10,!!row.total_price.trim()&&Number.isFinite(totalPrice)&&totalPrice>0,"Jumlah rupiah belum valid");
+ const arithmeticValid=Number.isFinite(quantity)&&Number.isFinite(unitPrice)&&Number.isFinite(totalPrice)&&quantity>0&&unitPrice>0&&totalPrice>0&&Math.abs(quantity*unitPrice-totalPrice)<=Math.max(2,quantity*unitPrice*.005);
+ add("Kesesuaian perhitungan",10,arithmeticValid,"Jumlah (Rp) tidak sesuai Jumlah Distribusi × Harga Satuan; periksa digit dan pemisah angka");
+ add("Sumber dana",5,!!row.funding.trim(),"Sumber dana kosong");
  const duplicate=rows.some((other,i)=>i!==index&&other.batch.trim().toLowerCase()===row.batch.trim().toLowerCase()&&normalizeMedicineName(other.name)===normalizeMedicineName(row.name)&&row.batch.trim()!=="");
- if(duplicate)errors.push("Duplikasi nama obat dan nomor batch");
- if(match&&match.score<.8)warnings.push("Kecocokan master perlu dipastikan ("+Math.round(match.score*100)+"%)");
- const total=9,passed=Math.max(0,total-errors.length),score=Math.max(0,Math.round((passed/total)*100)-(warnings.length*5));
- return {errors,warnings,score,match:match?.item||null,matchScore:match?.score||0};
+ add("Keunikan baris",5,!duplicate,"Duplikasi nama obat dan nomor batch");
+ const baseScore=checks.reduce((sum,check)=>sum+(check.passed?check.weight:0),0);
+ // Cross-pass disagreements are uncertainty signals: cap their deduction so one field does not overwhelm the document checks.
+ const reviewPenalty=Math.min(10,(row.review_flags?.length||0)*2);
+ const score=Math.max(0,baseScore-reviewPenalty);
+ return {errors,warnings,score,match:match?.item||null,matchScore:match?.score||0,checks,baseScore,reviewPenalty};
 }
 
 export default function ReceiptsPage(){
