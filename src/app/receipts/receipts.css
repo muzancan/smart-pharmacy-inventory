@@ -6,12 +6,13 @@
 .receipt-ocr-review{margin:18px 0;padding:16px;border:1px solid #dce7e3;border-radius:14px;background:#fbfdfc}.receipt-ocr-table-wrap{overflow:auto;max-width:100%;border:1px solid #e4ebe8;border-radius:10px;background:#fff}.receipt-ocr-table{width:100%;min-width:1450px;border-collapse:separate;border-spacing:0;font-size:12px}.receipt-ocr-table th{position:sticky;top:0;background:#f0f5f2;color:#344b42;text-align:left;font-weight:700;white-space:nowrap;padding:11px 9px;border-bottom:1px solid #dce7e3}.receipt-ocr-table td{padding:8px;border-bottom:1px solid #edf1ef;vertical-align:middle}.receipt-ocr-table td:first-child{text-align:center;font-weight:700}.receipt-ocr-table input,.receipt-ocr-table select{width:100%;min-width:95px;height:36px;border:1px solid #dce5e0;border-radius:7px;padding:0 8px;background:#fff;color:#23352e;font:12px inherit}.receipt-ocr-table td:nth-child(3){min-width:220px}.receipt-ocr-table td:nth-child(3) select{margin-top:5px;min-width:200px}.receipt-ocr-table td:last-child{min-width:130px;white-space:nowrap}.receipt-verify-btn,.receipt-verified-btn{display:inline-flex;align-items:center;gap:5px;padding:8px 10px;border:0;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;background:#e8f1ed;color:#236148}.receipt-verify-btn:disabled{opacity:.4;cursor:not-allowed}.receipt-verified-btn{background:#dff4e8;color:#167044}.receipt-ocr-table td:last-child .receipt-icon-btn{margin-left:5px}.receipt-ocr-review .receipt-lines-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.receipt-ocr-review .receipt-ocr-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}@media(max-width:700px){.receipt-ocr-review{padding:10px}.receipt-ocr-review .receipt-lines-head{align-items:flex-start;flex-direction:column}.receipt-ocr-table{min-width:1250px}}
 
 /* Mobile layout refinement for receipt workflow */
-.receipt-page{width:100%;max-width:100%;overflow-x:hidden}
+.receipt-page{position:relative;left:-309px;width:calc(100% + 309px);max-width:none;overflow-x:hidden}
 .receipt-top{gap:16px;min-width:0}
 .receipt-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}
 .receipt-top-actions>span{min-width:0;line-height:1.35;white-space:normal}
 .receipt-form label,.receipt-line-form label{font-size:12px}
 .receipt-form input,.receipt-form select,.receipt-line-form input{font-size:14px;min-height:44px}
+@media(max-width:850px){.receipt-page{left:0;width:100%;max-width:100%}}
 @media(max-width:560px){
  .receipt-top{height:auto;min-height:58px;padding:10px 16px;align-items:stretch;flex-direction:column;gap:8px}
  .receipt-top>button{min-height:36px;align-self:flex-start;font-size:14px}
