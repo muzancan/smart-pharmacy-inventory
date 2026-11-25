@@ -25,7 +25,7 @@ function validateVisionRow(row:VisionRow,items:Item[],rows:VisionRow[],index:num
  if(!row.batch.trim())errors.push("Nomor batch kosong");
  else if(!/^[A-Z0-9][A-Z0-9./-]{2,24}$/i.test(row.batch.trim()))errors.push("Format nomor batch mencurigakan; cocokkan dengan dokumen");
  if(!row.form.trim())errors.push("Sediaan kosong");
- if(!row.expiry)errors.push("Tanggal ED belum terbaca sebagai tanggal lengkap; periksa dokumen asli");
+ if(!row.expiry||!/^\d{4}-\d{2}-\d{2}$/.test(row.expiry))errors.push("Tanggal ED belum valid; periksa dokumen asli");
  else if(row.expiry<today)errors.push("Tanggal kedaluwarsa sudah lewat");
  if(!row.quantity.trim()||!Number.isFinite(Number(row.quantity))||Number(row.quantity)<=0)errors.push("Jumlah distribusi harus lebih dari 0");
  else if(!Number.isInteger(Number(row.quantity)))errors.push("Jumlah distribusi harus bilangan utuh; periksa kemungkinan pemisah ribuan terbaca sebagai desimal");
@@ -67,6 +67,7 @@ export default function ReceiptsPage(){
  // eslint-disable-next-line react-hooks/set-state-in-effect
  useEffect(()=>{void load()},[load]);
  useEffect(()=>()=>{streamRef.current?.getTracks().forEach(t=>t.stop())},[]); function numericCell(value:string){const t=value.replace(/[^0-9,.-]/g,"");if(t.includes(",")&&t.includes("."))return t.replaceAll(".","").replace(",",".");if(t.includes(","))return t.replace(",",".");if(t.includes(".")&&t.split(".").slice(1).every(x=>x.length===3))return t.replaceAll(".","");return t;}
+ function normalizeExpiryCell(value:string){const t=value.trim();if(!t)return "";const valid=(y:number,m:number,d:number)=>{const date=new Date(Date.UTC(y,m-1,d));return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d?date.toISOString().slice(0,10):"";};let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return valid(Number(m[1]),Number(m[2]),Number(m[3]));m=t.match(/^(\d{4})-(\d{1,2})$/);if(m){const y=Number(m[1]),mo=Number(m[2]);return valid(y,mo,new Date(Date.UTC(y,mo,0)).getUTCDate());}m=t.match(/^(\d{1,2})[\/.-](\d{4})$/);if(m){const mo=Number(m[1]),y=Number(m[2]);return valid(y,mo,new Date(Date.UTC(y,mo,0)).getUTCDate());}m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return valid(Number(m[3]),Number(m[2]),Number(m[1]));if(/^\d{5}$/.test(t)){const serial=Number(t);if(serial>=40000&&serial<=60000){const d=new Date(Date.UTC(1899,11,30)+serial*86400000);return d.toISOString().slice(0,10);}}return "";}
  async function runVision(inputFile:File|null=file){
   const activeFile=inputFile;if(!activeFile)return;
   setVisionBusy(true);setVisionStatus("Mengirim dokumen ke Gemini Vision...");setError("");
@@ -76,8 +77,8 @@ export default function ReceiptsPage(){
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||"AI Vision gagal membaca dokumen.");
    const rows:VisionRow[]=(result.rows||[]).map((r:{line_number?:number;name?:string;batch?:string;form?:string;expiry?:string;quantity?:string;unit?:string;unit_price?:string;total_price?:string;funding?:string;raw?:string},i:number)=>({
-    line_number:Number(r.line_number)||i+1,raw:r.raw||"",name:r.name||"",batch:r.batch||"",expiry:r.expiry||"",
-    quantity:numericCell(r.quantity||""),unit:r.unit||((r.form||"").toLowerCase()),item_id:null,
+    line_number:Number(r.line_number)||i+1,raw:r.raw||"",name:r.name||"",batch:r.batch||"",expiry:normalizeExpiryCell(r.expiry||""),
+    quantity:numericCell(r.quantity||""),unit:r.unit||((r.form||"").toLowerCase()),item_id:(()=>{const match=matchMasterItem(r.name||"",items);return match?.score===1?match.item.id:null;})(),
     form:r.form||"",unit_price:numericCell(r.unit_price||""),total_price:numericCell(r.total_price||""),
     funding:r.funding||"",verified:false
    }));
