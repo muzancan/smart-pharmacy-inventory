@@ -108,6 +108,48 @@ async function callGemini(model: string, key: string, mimeType: string, base64: 
   }
 }
 
+async function callOpenAI(key: string, mimeType: string, base64: string, filename: string, prompt = extractionPrompt): Promise<GeminiAttempt> {
+  try {
+    const documentPart = mimeType === "application/pdf"
+      ? { type: "input_file", filename: filename || "sbbk.pdf", file_data: `data:application/pdf;base64,${base64}` }
+      : { type: "input_image", image_url: `data:${mimeType};base64,${base64}`, detail: "high" };
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: process.env.OPENAI_VISION_MODEL || "gpt-4o-mini",
+        input: [{ role: "user", content: [{ type: "input_text", text: prompt }, documentPart] }],
+        text: { format: { type: "json_object" } },
+        max_output_tokens: 12000
+      }),
+      signal: AbortSignal.timeout(40000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) return {
+      ok: false, status: response.status, payload,
+      message: String(payload?.error?.message || "Layanan OpenAI Vision tidak dapat memproses dokumen.")
+    };
+    const outputText = payload?.output?.flatMap((item: any) => item.content || [])
+      ?.filter((part: any) => part.type === "output_text")
+      ?.map((part: any) => part.text || "").join("").trim();
+    if (!outputText) return {
+      ok: false, status: 502, payload,
+      message: "OpenAI tidak mengembalikan hasil JSON."
+    };
+    return {
+      ok: true, status: response.status,
+      payload: { candidates: [{ content: { parts: [{ text: outputText }] } }] },
+      message: ""
+    };
+  } catch (error) {
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    return {
+      ok: false, status: timedOut ? 504 : 503, payload: null,
+      message: timedOut ? "Waktu respons OpenAI habis." : "Koneksi ke layanan OpenAI terputus."
+    };
+  }
+}
+
 function isRetryable(result: GeminiAttempt) {
   if (RETRYABLE_STATUS.has(result.status)) return true;
   const message = result.message.toLowerCase();
@@ -154,9 +196,10 @@ export async function POST(request: NextRequest) {
     }
 
     const key = process.env.GEMINI_API_KEY;
-    if (!key) {
+    const openAIKey = process.env.OPENAI_API_KEY;
+    if (!key && !openAIKey) {
       return NextResponse.json({
-        error: "Gemini Vision belum dikonfigurasi. Tambahkan GEMINI_API_KEY pada environment server lalu redeploy.",
+        error: "AI Vision belum dikonfigurasi. Tambahkan GEMINI_API_KEY atau OPENAI_API_KEY pada environment server lalu redeploy.",
         retryable: false
       }, { status: 503 });
     }
@@ -179,39 +222,55 @@ export async function POST(request: NextRequest) {
     let successfulPayload: any = null;
     let successfulModel = "";
 
-    // Maximum three calls overall: retry the primary once, then use one fallback attempt.
-    for (const [modelIndex, model] of models.entries()) {
-      const attemptsForModel = modelIndex === 0 ? 2 : 1;
-      for (let attemptIndex = 0; attemptIndex < attemptsForModel; attemptIndex++) {
-        attempts += 1;
-        const result = await callGemini(model, key, file.type, base64);
-        if (result.ok) {
-          successfulPayload = result.payload;
-          successfulModel = model;
-          break;
+    // Low-cost routing: Gemini primary, one Gemini fallback, then OpenAI only if both fail.
+    if (key) {
+      for (const [modelIndex, model] of models.entries()) {
+        const attemptsForModel = modelIndex === 0 ? 2 : 1;
+        for (let attemptIndex = 0; attemptIndex < attemptsForModel; attemptIndex++) {
+          attempts += 1;
+          const result = await callGemini(model, key, file.type, base64);
+          if (result.ok) {
+            successfulPayload = result.payload;
+            successfulModel = model;
+            break;
+          }
+          lastFailure = result;
+          console.error("[SENAPHARM AI Vision]", {
+            provider: "gemini", model, status: result.status, attempt: attempts,
+            message: result.message.slice(0, 240)
+          });
+          if (!isRetryable(result)) break;
+          if (attemptIndex < attemptsForModel - 1) await sleep(1200);
         }
-        lastFailure = result;
-        console.error("[SENAPHARM AI Vision]", {
-          model,
-          status: result.status,
-          attempt: attempts,
-          message: result.message.slice(0, 240)
-        });
-        if (!isRetryable(result)) break;
-        if (attemptIndex < attemptsForModel - 1) await sleep(1200);
+        if (successfulPayload) break;
+        if (lastFailure && !isRetryable(lastFailure)) break;
+        if (modelIndex === 0 && models.length > 1) await sleep(700);
       }
-      if (successfulPayload) break;
-      if (lastFailure && !isRetryable(lastFailure)) break;
-      if (modelIndex === 0 && models.length > 1) await sleep(700);
+    }
+
+    if (!successfulPayload && openAIKey) {
+      attempts += 1;
+      const openAIResult = await callOpenAI(openAIKey, file.type, base64, file.name);
+      if (openAIResult.ok) {
+        successfulPayload = openAIResult.payload;
+        successfulModel = process.env.OPENAI_VISION_MODEL || "gpt-4o-mini";
+      } else {
+        lastFailure = openAIResult;
+        console.error("[SENAPHARM AI Vision]", {
+          provider: "openai", status: openAIResult.status, attempt: attempts,
+          message: openAIResult.message.slice(0, 240)
+        });
+      }
     }
 
     if (!successfulPayload) {
       const failure = lastFailure || {
-        ok: false, status: 503, payload: null, message: "Layanan Gemini tidak merespons."
+        ok: false, status: 503, payload: null, message: "Semua penyedia AI Vision tidak merespons."
       };
       const status = failure.status === 429 ? 429 : failure.status === 504 ? 504 : 503;
+      const provider = failure.message.toLowerCase().includes("openai") || failure.status === 401 ? "AI cadangan" : "Gemini";
       return NextResponse.json({
-        error: friendlyProviderError(failure),
+        error: `${provider} belum dapat memproses dokumen. Dokumen tetap aman; silakan coba lagi.`,
         code: failure.status,
         retryable: isRetryable(failure),
         attempts
@@ -248,8 +307,10 @@ export async function POST(request: NextRequest) {
     let flaggedRows = 0;
     let comparedRows = 0;
     const verifierModel = fallbackModel || primaryModel;
-    const secondPass = await callGemini(verifierModel, key, file.type, base64, verificationPrompt(result));
-    if (secondPass.ok) {
+    const secondPass = key && !successfulModel.startsWith("gpt-")
+      ? await callGemini(verifierModel, key, file.type, base64, verificationPrompt(result))
+      : null;
+    if (secondPass?.ok) {
       const secondText = secondPass.payload?.candidates?.[0]?.content?.parts
         ?.map((part: { text?: string }) => part.text || "").join("").trim();
       let secondResult: any = null;
@@ -307,13 +368,13 @@ export async function POST(request: NextRequest) {
           (verificationStatus === "verified" ? "dua pembacaan sepakat pada seluruh kolom." :
             flaggedRows + " baris memiliki perbedaan yang harus dicocokkan dengan dokumen asli.")].filter(Boolean).join("\n");
       }
-    } else {
+    } else if (secondPass) {
       console.warn("[SENAPHARM AI Vision] Second-pass verification failed:", secondPass.status, secondPass.message);
     }
 
     return NextResponse.json({
       ...result,
-      engine: "gemini-vision-double-pass",
+      engine: successfulModel.startsWith("gpt-") ? "hybrid-openai-fallback" : "gemini-vision-double-pass",
       model: successfulModel,
       verification: { status: verificationStatus, model: verificationModel || null, comparedRows, flaggedRows },
       attempts: attempts + 1
