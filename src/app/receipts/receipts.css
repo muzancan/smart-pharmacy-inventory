@@ -86,3 +86,125 @@
  .receipt-ocr-table td:nth-child(10){grid-template-columns:1fr}
  .receipt-ocr-table td:nth-child(10):before{margin-bottom:2px}
 }
+
+/* SENAPHARM receipt page — responsive redesign */
+.receipt-page{left:0!important;width:100%!important;max-width:100%!important;overflow-x:clip}
+.receipt-top{position:sticky;top:0;z-index:20;min-height:64px;height:auto;padding:10px clamp(16px,4vw,56px)}
+.receipt-wrap{width:min(100% - 48px,1200px);max-width:1200px;margin:0 auto;padding:38px 0 64px}
+.receipt-heading{max-width:1120px;margin:0 auto 22px;align-items:center}
+.receipt-heading h1{font-size:clamp(30px,3.2vw,42px);line-height:1.12}
+.receipt-heading-icon{flex:none}
+.receipt-history-bar{width:100%;max-width:1120px;margin:0 auto 18px;padding:12px 15px;border:1px solid #e4ece8;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.receipt-layout{display:block;width:100%}
+.receipt-upload-card{width:100%;max-width:1120px;margin:0 auto;padding:26px}
+.receipt-upload-card .receipt-card-head{align-items:center;margin-bottom:22px}
+.receipt-upload-card .receipt-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 18px;align-items:end}
+.receipt-upload-card .receipt-form>label:first-child{grid-column:1/-1}
+.receipt-upload-card .receipt-form>.receipt-grid2{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.receipt-upload-card .receipt-form>label:nth-of-type(2){grid-column:1/-1}
+.receipt-upload-card .receipt-form>.receipt-upload,.receipt-upload-card .receipt-form>.receipt-ocr-actions,.receipt-upload-card .receipt-form>.receipt-hint,.receipt-upload-card .receipt-form>.receipt-primary{grid-column:1/-1}
+.receipt-upload-card .receipt-upload{min-height:116px}
+.receipt-upload-card .receipt-form>.receipt-primary{width:100%;min-height:48px}
+.receipt-history-panel,.receipt-detail{width:100%;max-width:1120px;margin:20px auto 0}
+.receipt-notice,.receipt-error{max-width:1120px;margin:0 auto 16px;line-height:1.5}
+.receipt-ocr-review{margin-top:22px;padding:18px}
+.receipt-ocr-table-wrap{max-width:100%;overscroll-behavior-x:contain}
+.receipt-bottom-note{max-width:1120px;margin:18px auto 0}
+.receipt-footer-actions{gap:10px}
+.receipt-primary,.receipt-secondary,.receipt-scan,.receipt-history-toggle,.receipt-icon-btn{touch-action:manipulation}
+.receipt-form input,.receipt-form select,.receipt-line-form input,.receipt-ocr-table input,.receipt-ocr-table select{max-width:100%;min-width:0}
+@media(min-width:1500px){
+ .receipt-wrap{padding-top:46px}
+ .receipt-upload-card{padding:30px}
+ .receipt-upload-card .receipt-form{gap:18px 22px}
+}
+@media(max-width:1100px){
+ .receipt-wrap{width:calc(100% - 40px);padding:30px 0 52px}
+ .receipt-upload-card{padding:22px}
+ .receipt-ocr-table{min-width:1250px}
+}
+@media(max-width:760px){
+ .receipt-top{position:relative;min-height:58px;padding:9px 18px;flex-direction:row;align-items:center}
+ .receipt-top-actions{gap:10px}
+ .receipt-top-actions>span{font-size:10px;max-width:210px}
+ .receipt-wrap{width:calc(100% - 32px);padding:26px 0 42px}
+ .receipt-heading{margin-bottom:18px}
+ .receipt-heading h1{font-size:clamp(27px,5vw,34px)}
+ .receipt-heading p{max-width:560px;font-size:12px;line-height:1.55}
+ .receipt-history-bar{align-items:flex-start;flex-direction:column;padding:13px}
+ .receipt-history-toggle{width:100%;justify-content:center;min-height:44px}
+ .receipt-upload-card{padding:19px}
+ .receipt-upload-card .receipt-form{grid-template-columns:minmax(0,1fr);gap:13px}
+ .receipt-upload-card .receipt-form>*{grid-column:1/-1!important}
+ .receipt-upload-card .receipt-form>.receipt-grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .receipt-upload-card .receipt-form>.receipt-primary{width:100%;min-height:48px}
+ .receipt-ocr-review{padding:13px}
+ .receipt-ocr-table{min-width:1180px}
+ .receipt-checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .receipt-detail{padding:19px}
+}
+@media(max-width:560px){
+ .receipt-top{padding:9px 13px;gap:7px;flex-wrap:wrap}
+ .receipt-top>button{font-size:12px;min-height:36px}
+ .receipt-top-actions{width:100%;justify-content:space-between}
+ .receipt-top-actions>span{max-width:none;font-size:10px}
+ .receipt-wrap{width:calc(100% - 24px);padding:22px 0 34px}
+ .receipt-heading{gap:10px;align-items:flex-start}
+ .receipt-heading h1{font-size:28px;letter-spacing:-.9px}
+ .receipt-heading p{font-size:12px}
+ .receipt-heading-icon{width:42px;height:42px;border-radius:13px}
+ .receipt-card,.receipt-upload-card,.receipt-detail{padding:14px;border-radius:14px}
+ .receipt-card-head{gap:9px}
+ .receipt-card-head h2{font-size:18px}
+ .receipt-card-head p{font-size:11px;line-height:1.5}
+ .receipt-upload-card .receipt-form>.receipt-grid2{grid-template-columns:minmax(0,1fr)}
+ .receipt-form label,.receipt-line-form label{font-size:11px}
+ .receipt-form input,.receipt-form select,.receipt-line-form input{height:44px;font-size:14px}
+ .receipt-upload{min-height:104px;padding:13px}
+ .receipt-ocr-actions{align-items:stretch;flex-direction:column}
+ .receipt-ocr-actions button{width:100%;min-height:44px}
+ .receipt-ocr-actions span{font-size:10px;line-height:1.5}
+ .receipt-ocr-review{padding:10px;margin-top:15px}
+ .receipt-ocr-review .receipt-lines-head{align-items:flex-start;flex-direction:column;gap:5px}
+ .receipt-ocr-table-wrap{overflow:visible;border:0;background:transparent}
+ .receipt-ocr-table{width:100%;min-width:0;border:0;border-collapse:separate;border-spacing:0 10px;font-size:12px}
+ .receipt-ocr-table thead{display:none}
+ .receipt-ocr-table tbody{display:grid;gap:10px}
+ .receipt-ocr-table tr{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #dce8e3;border-radius:12px;overflow:hidden;background:#fff}
+ .receipt-ocr-table td{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #edf2ef;min-width:0}
+ .receipt-ocr-table td:last-child{border-bottom:0}
+ .receipt-ocr-table td:before{font-size:10px;font-weight:700;color:#64756f;line-height:1.35}
+ .receipt-ocr-table td:nth-child(1):before{content:'No. baris'}
+ .receipt-ocr-table td:nth-child(2):before{content:'No. Batch'}
+ .receipt-ocr-table td:nth-child(3):before{content:'Nama obat / barang'}
+ .receipt-ocr-table td:nth-child(4):before{content:'Sediaan'}
+ .receipt-ocr-table td:nth-child(5):before{content:'Expired'}
+ .receipt-ocr-table td:nth-child(6):before{content:'Jumlah distribusi'}
+ .receipt-ocr-table td:nth-child(7):before{content:'Harga satuan'}
+ .receipt-ocr-table td:nth-child(8):before{content:'Jumlah (Rp)'}
+ .receipt-ocr-table td:nth-child(9):before{content:'Sumber dana'}
+ .receipt-ocr-table td:nth-child(10):before{content:'Verifikasi'}
+ .receipt-ocr-table td input,.receipt-ocr-table td select{width:100%;min-width:0;max-width:100%;height:40px;font-size:13px}
+ .receipt-ocr-table td:nth-child(3),.receipt-ocr-table td:nth-child(10){grid-template-columns:minmax(0,1fr)}
+ .receipt-ocr-table td:nth-child(3):before,.receipt-ocr-table td:nth-child(10):before{margin-bottom:2px}
+ .receipt-ocr-table td:nth-child(3) select{min-width:0;margin-top:7px}
+ .receipt-ocr-table td:last-child .receipt-icon-btn{margin:7px 0 0}
+ .receipt-checks{grid-template-columns:minmax(0,1fr)}
+ .receipt-line-info{align-items:flex-start;display:grid;gap:5px}
+ .receipt-line-info small{line-height:1.55;overflow-wrap:anywhere}
+ .receipt-lines-head{display:grid;gap:5px}
+ .receipt-footer-actions{display:grid}
+ .receipt-footer-actions>*{width:100%}
+ .receipt-bottom-note{font-size:10px;align-items:flex-start}
+ .receipt-row{gap:7px;padding:9px}
+ .receipt-row-main b{font-size:10px}
+ .receipt-status{white-space:normal;text-align:center}
+ .receipt-modal{padding:10px}
+ .receipt-modal section{padding:14px}
+}
+@media(max-width:360px){
+ .receipt-wrap{width:calc(100% - 18px)}
+ .receipt-heading h1{font-size:25px}
+ .receipt-ocr-table td{grid-template-columns:86px minmax(0,1fr);padding:8px}
+ .receipt-history-toggle{font-size:11px;padding:9px}
+}
