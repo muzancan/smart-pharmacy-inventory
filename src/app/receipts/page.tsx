@@ -110,7 +110,10 @@ export default function ReceiptsPage(){
   const page=photo?await rectifyPhotoCanvas(original):original;const pageWidth=page.width,pageHeight=page.height;await worker.setParameters({tessedit_pageseg_mode:3 as unknown as import("tesseract.js").PSM,preserve_interword_spaces:"1",user_defined_dpi:"300"});const fullPageRead=await worker.recognize(page);const fullPageText=fullPageRead.data.text||"";
   const detectedLines=await detectSbbkRowBoundaries(page);let rowBoundaries=detectedLines;
   if(rowBoundaries.length<4){const numberCanvas=document.createElement("canvas");numberCanvas.width=Math.max(1,Math.round(pageWidth*.065*3));numberCanvas.height=Math.round(pageHeight*.67*3);const numberCtx=numberCanvas.getContext("2d");if(!numberCtx)throw new Error("Area nomor tabel tidak tersedia.");numberCtx.drawImage(page,Math.round(pageWidth*.015),Math.round(pageHeight*.28),Math.round(pageWidth*.065),Math.round(pageHeight*.67),0,0,numberCanvas.width,numberCanvas.height);await worker.setParameters({tessedit_pageseg_mode:6 as unknown as import("tesseract.js").PSM,preserve_interword_spaces:"1",user_defined_dpi:"300"});const numberRead=await worker.recognize(numberCanvas);const tokens=(numberRead.data.text||"").match(/\b\d{1,3}\b/g)||[];const count=Math.max(0,...tokens.map(Number).filter(n=>n>=1&&n<=100));if(count>=3){const top=Math.round(pageHeight*.292),bottom=Math.round(pageHeight*.95),step=(bottom-top)/count;rowBoundaries=Array.from({length:count+1},(_,i)=>Math.round(top+i*step));}else{pages.push("HALAMAN "+pageNo+"\nBatas baris tabel tidak dapat dikenali.");return;}}
-  const rowCount=rowBoundaries.length-1;setOcrProgress(0);setOcrProgressTotal(rowCount);const columns=[.08,.19,.41,.48,.56,.64,.75,.87,1.01];const rows:OcrRow[]=[];
+  const rowCount=rowBoundaries.length-1;setOcrProgress(0);setOcrProgressTotal(rowCount);
+  // Golden SBBK layout (after perspective correction): No | Batch | Nama | Sediaan | ED | Jumlah | Harga | Total | Sumber Dana.
+  // Keep the narrow No. column separate so its digits never leak into Batch or Nama.
+  const columns=[.108,.21,.409,.474,.551,.617,.725,.835,.936];const rows:OcrRow[]=[];
   await worker!.setParameters({tessedit_pageseg_mode:11 as unknown as import("tesseract.js").PSM,preserve_interword_spaces:"1",user_defined_dpi:"300"});
   for(let i=0;i<rowCount;i++){
    setOcrProgress(i+1);const y0=Math.max(0,rowBoundaries[i]+2),y1=Math.min(pageHeight,rowBoundaries[i+1]-2);const rowCanvas=document.createElement("canvas");rowCanvas.width=pageWidth;rowCanvas.height=Math.max(1,y1-y0);const rowCtx=rowCanvas.getContext("2d");if(!rowCtx)continue;rowCtx.fillStyle="#fff";rowCtx.fillRect(0,0,rowCanvas.width,rowCanvas.height);rowCtx.drawImage(page,0,y0,pageWidth,rowCanvas.height,0,0,pageWidth,rowCanvas.height);
@@ -118,7 +121,7 @@ export default function ReceiptsPage(){
    for(const word of words){const x=((word.bbox.x0+word.bbox.x1)/2)/pageWidth;const col=columns.findIndex(edge=>x<edge);if(col>=0)cells[col].push(word);}
    const c=cells.map(cleanOcrCell);
    // Pass 2: re-read weak/empty cells independently at higher scale. Numeric columns use a strict character whitelist.
-   const cellEdges=[0,.08,.19,.41,.48,.56,.64,.75,.87,1];
+   const cellEdges=[0,.108,.21,.409,.474,.551,.617,.725,.835,.936,1];
    for(let col=0;col<9;col++){
     const confidence=cells[col].length?cells[col].reduce((sum,w)=>sum+(w.confidence??0),0)/cells[col].length:0;
     if(c[col]&&confidence>=48)continue;
@@ -126,7 +129,8 @@ export default function ReceiptsPage(){
     if(right-left<8)continue;
     const crop=document.createElement("canvas");crop.width=(right-left)*3;crop.height=Math.max(1,rowCanvas.height*3);
     const cropCtx=crop.getContext("2d");if(!cropCtx)continue;cropCtx.imageSmoothingEnabled=false;cropCtx.fillStyle="#fff";cropCtx.fillRect(0,0,crop.width,crop.height);cropCtx.drawImage(rowCanvas,left,0,right-left,rowCanvas.height,0,0,crop.width,crop.height);
-    const numeric=col===0||col===1||col===4||col===5||col===6||col===7;
+    // Batch numbers may contain letters (e.g. KS25042, HTSVNE53636, TSC05555). Never apply a numeric whitelist to this column.
+    const numeric=col===0||col===4||col===5||col===6||col===7;
     await worker!.setParameters({tessedit_pageseg_mode:7 as unknown as import("tesseract.js").PSM,preserve_interword_spaces:"1",user_defined_dpi:"300",...(numeric?{tessedit_char_whitelist:"0123456789.,/-"}:{})});
     const retry=await worker!.recognize(crop);const retryText=(retry.data.text||"").replace(/[\r\n]+/g," ").replace(/\s+/g," ").trim();
     if(retryText&&(!c[col]||(retry.data.confidence??0)>confidence+8))c[col]=retryText;
