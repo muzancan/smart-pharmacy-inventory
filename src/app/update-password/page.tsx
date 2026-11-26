@@ -8,6 +8,7 @@ export default function UpdatePasswordPage() {
   const supabase = useMemo(() => createClient(), []);
   const started = useRef(false);
   const [ready, setReady] = useState(false);
+  const [flow, setFlow] = useState<"activation" | "recovery">("recovery");
   const [checking, setChecking] = useState(true);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -31,6 +32,8 @@ export default function UpdatePasswordPage() {
       if (started.current) return;
       started.current = true;
       const url = new URL(window.location.href);
+      const activationFlow = url.searchParams.get("flow") === "activation";
+      setFlow(activationFlow ? "activation" : "recovery");
       const code = url.searchParams.get("code");
       const tokenHash = url.searchParams.get("token_hash");
       const tokenType = url.searchParams.get("type");
@@ -43,7 +46,7 @@ export default function UpdatePasswordPage() {
         });
         if (!alive) return;
         if (error || !data.session) {
-          setError("Tautan undangan/pemulihan tidak valid atau sudah kedaluwarsa. Minta admin mengirim undangan baru atau gunakan Lupa password.");
+          setError(activationFlow ? "Tautan aktivasi tidak valid atau sudah kedaluwarsa. Minta administrator mengirim undangan baru." : "Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan pemulihan baru.");
         } else {
           setReady(true);
           window.history.replaceState({}, document.title, "/update-password");
@@ -55,7 +58,7 @@ export default function UpdatePasswordPage() {
       if (code) {
         const { data, error } = await supabase.auth.exchangeCodeForSession(code);
         if (!alive) return;
-        if (error || !data.session) setError("Tautan tidak dapat diverifikasi atau sudah kedaluwarsa. Minta admin mengirim undangan baru atau gunakan Lupa password.");
+        if (error || !data.session) setError(activationFlow ? "Tautan aktivasi tidak dapat diverifikasi atau sudah digunakan. Minta administrator mengirim undangan baru." : "Tautan pemulihan tidak dapat diverifikasi atau sudah kedaluwarsa. Minta tautan pemulihan baru.");
         else {
           setReady(true);
           window.history.replaceState({}, document.title, "/update-password");
@@ -72,7 +75,7 @@ export default function UpdatePasswordPage() {
           refresh_token: hash.get("refresh_token")!,
         });
         if (!alive) return;
-        if (error) setError("Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.");
+        if (error) setError(activationFlow ? "Tautan aktivasi tidak valid atau sudah kedaluwarsa. Minta administrator mengirim undangan baru." : "Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan pemulihan baru.");
         else setReady(true);
         setChecking(false);
         return;
@@ -81,7 +84,7 @@ export default function UpdatePasswordPage() {
       const { data } = await supabase.auth.getSession();
       if (!alive) return;
       if (data.session) setReady(true);
-      else setError("Sesi pemulihan belum terdeteksi. Buka tautan terbaru dari email pemulihan.");
+      else setError(activationFlow ? "Sesi aktivasi belum terdeteksi. Buka tautan undangan terbaru dari email Anda." : "Sesi pemulihan belum terdeteksi. Buka tautan terbaru dari email pemulihan.");
       setChecking(false);
     }
 
@@ -91,7 +94,7 @@ export default function UpdatePasswordPage() {
 
   async function updatePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setError(""); setSuccess("");
-    if (!ready) { setError("Sesi pemulihan belum aktif. Minta tautan pemulihan baru."); return; }
+    if (!ready) { setError(flow === "activation" ? "Sesi aktivasi belum aktif. Minta undangan baru kepada administrator." : "Sesi pemulihan belum aktif. Minta tautan pemulihan baru."); return; }
     if (password.length < 8) { setError("Password minimal 8 karakter."); return; }
     if (password !== confirm) { setError("Konfirmasi password belum sama."); return; }
     setLoading(true);
@@ -100,7 +103,7 @@ export default function UpdatePasswordPage() {
     const { error } = await supabase.auth.updateUser({ password, data: { ...userData.user.user_metadata, must_change_password: false } });
     setLoading(false);
     if (error) { setError(error.message); return; }
-    setSuccess("Password berhasil diperbarui. Silakan masuk menggunakan password baru.");
+    setSuccess(flow === "activation" ? "Aktivasi akun berhasil. Password sudah dibuat. Silakan masuk ke SENAPHARM." : "Password berhasil diperbarui. Silakan masuk menggunakan password baru.");
     await supabase.auth.signOut();
   }
 
@@ -112,9 +115,9 @@ export default function UpdatePasswordPage() {
     </div>
     <section className="login-panel"><div className="login-card">
       <div className="mobile-brand"><div className="brand-mark"><Package2 /></div> SMART PHARMACY INVENTORY</div>
-      <div className="welcome-tag">PENGATURAN PASSWORD</div><h2>Password baru</h2>
-      <p className="muted">Buat password baru untuk akun Smart Pharmacy Inventory.</p>
-      {checking && <div className="secure-note">Memverifikasi tautan pemulihan...</div>}
+      <div className="welcome-tag">{flow === "activation" ? "AKTIVASI AKUN" : "PEMULIHAN PASSWORD"}</div><h2>{flow === "activation" ? "Aktifkan akun" : "Password baru"}</h2>
+      <p className="muted">{flow === "activation" ? "Verifikasi undangan dan buat password untuk mulai menggunakan SENAPHARM." : "Buat password baru untuk akun Smart Pharmacy Inventory."}</p>
+      {checking && <div className="secure-note">{flow === "activation" ? "Memverifikasi undangan akun..." : "Memverifikasi tautan pemulihan..."}</div>}
       {!ready && !checking && <div className="error-box">{error || "Sesi pemulihan belum terdeteksi. Minta tautan baru."}</div>}
       <form onSubmit={updatePassword}>
         <label>Password baru</label><div className="field"><LockKeyhole /><input type={show?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} placeholder="Minimal 8 karakter" /><button type="button" className="icon-button" onClick={()=>setShow(!show)}>{show?<EyeOff/>:<Eye/>}</button></div>
