@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MailPlus, RefreshCw, Save, ShieldCheck, UserRound, Users, Send, Copy, Check, KeyRound } from "lucide-react";
+import { MailPlus, RefreshCw, Save, ShieldCheck, UserRound, Users, Send, Copy, Check, KeyRound, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type FacilityUser = {
@@ -29,6 +29,7 @@ export default function UsersAccessPanel() {
   const [inviting, setInviting] = useState(false);
   const [issuedCredential, setIssuedCredential] = useState<{ email: string; full_name: string; password: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   const loadUsers = useCallback(async () => {
     setLoading(true); setError(""); setMessage("");
@@ -82,6 +83,21 @@ export default function UsersAccessPanel() {
   }
 
   const activeCount = users.filter((u) => u.active).length;
+
+  async function deleteUser(user: FacilityUser) {
+    if (user.role === "admin") { setError("Role Administrator tidak dapat dihapus melalui fitur ini."); return; }
+    const label = user.full_name || user.email || user.user_id;
+    if (!window.confirm('Hapus pengguna "' + label + '"? Akun login dan profil akses fasilitas akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.')) return;
+    setDeleting(user.user_id); setError(""); setMessage("");
+    const { data, error: deleteError } = await createClient().functions.invoke("admin-delete-facility-user", { body: { user_id: user.user_id } });
+    if (deleteError || data?.error || !data?.success) setError(data?.error || deleteError?.message || "Pengguna gagal dihapus.");
+    else {
+      setUsers((current) => current.filter((item) => item.user_id !== user.user_id));
+      setDrafts((current) => { const next = { ...current }; delete next[user.user_id]; return next; });
+      setMessage("Pengguna " + label + " berhasil dihapus.");
+    }
+    setDeleting(null);
+  }
 
   async function copyCredential() {
     if (!issuedCredential) return;
@@ -152,7 +168,7 @@ Setelah login, segera ganti password.`;
                         <td><div className="user-cell"><span className="user-avatar">{(u.full_name || u.email || "U").slice(0, 1).toUpperCase()}</span><span><b>{u.full_name || "Nama belum diisi"}</b><small>{u.email || u.user_id}</small></span></div></td>
                         <td><select aria-label={"Role " + (u.email || u.user_id)} value={draft.role} onChange={(e) => changeDraft(u.user_id, { role: e.target.value })}>{Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></td>
                         <td><label className="user-active-toggle"><input type="checkbox" checked={draft.active} onChange={(e) => changeDraft(u.user_id, { active: e.target.checked })} /><span>{draft.active ? "Aktif" : "Nonaktif"}</span></label></td>
-                        <td><button className="user-save" disabled={!changed || saving === u.user_id} onClick={() => void saveUser(u.user_id)}>{saving === u.user_id ? "Menyimpan..." : <><Save /> Simpan</>}</button></td>
+                        <td><div className="user-row-actions"><button className="user-save" disabled={!changed || saving === u.user_id || deleting === u.user_id} onClick={() => void saveUser(u.user_id)}>{saving === u.user_id ? "Menyimpan..." : <><Save /> Simpan</>}</button>{u.role !== "admin" && <button type="button" className="user-delete" disabled={deleting === u.user_id || saving === u.user_id} onClick={() => void deleteUser(u)} aria-label={"Hapus " + (u.full_name || u.email || "pengguna")} title="Hapus pengguna">{deleting === u.user_id ? <span>Menghapus...</span> : <><Trash2 /> Hapus</>}</button>}</div></td>
                       </tr>
                     );
                   })}
