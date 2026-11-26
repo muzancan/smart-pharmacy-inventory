@@ -30,7 +30,8 @@ export default function LoginPage() {
     setError("");
     const { data, error } = await createClient().auth.signInWithPassword({ email, password });
     if (error) {
-      setError(error.message);
+      const message = error.message.toLowerCase().includes("email not confirmed") ? "Email belum dikonfirmasi. Buka tautan aktivasi terbaru dari email undangan Anda." : error.message;
+      setError(message);
       setLoading(false);
       return;
     }
