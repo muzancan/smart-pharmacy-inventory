@@ -1117,3 +1117,24 @@ html[data-theme="dark"] .page-mascot-hint{background:#17231e;border-color:#35483
 :root{--app-bg:#f5f8f6;--text-muted:#81958c;--input-bg:#fff}
 html[data-theme="dark"]{--app-bg:#0d1412;--surface:#151f1b;--surface-soft:#1b2923;--border-subtle:#2b3d34;--text-primary:#e6efeb;--text-secondary:#a8bbb1;--text-muted:#82968c;--input-bg:#101916}
 html[data-theme="dark"] body{background:var(--app-bg);color:var(--text-primary)}
+
+/* One-time temporary credentials in facility user administration */
+.issued-credential{margin:14px 0 18px;padding:16px;border:1px solid #b9e4d1;border-radius:14px;background:#f1fbf6;color:#24483d}
+.issued-credential-head{display:flex;align-items:center;gap:11px;margin-bottom:14px;color:#087f6b}
+.issued-credential-head>svg{width:24px;height:24px;flex:0 0 auto}
+.issued-credential-head b,.issued-credential-head small{display:block}
+.issued-credential-head b{font-size:14px}
+.issued-credential-head small{margin-top:4px;color:#668579;font-size:11px;line-height:1.6}
+.issued-credential-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #dcefe5;font-size:12px}
+.issued-credential-row span,.issued-credential-password span{color:#68877a}
+.issued-credential-row b{color:#24483d;overflow-wrap:anywhere;text-align:right}
+.issued-credential-password{display:flex;flex-direction:column;gap:7px;margin:13px 0}
+.issued-credential-password strong{display:block;padding:12px;border:1px dashed #9acdb6;border-radius:9px;background:#fff;color:#124d3d;font-size:16px;letter-spacing:.06em;overflow-wrap:anywhere}
+.credential-copy{width:100%}
+.issued-credential>p{margin:10px 0 0;color:#668579;font-size:10px;line-height:1.7}
+html[data-theme="dark"] .issued-credential{background:#142a20;border-color:#315744;color:#d9eee3}
+html[data-theme="dark"] .issued-credential-head{color:#8fe0ba}
+html[data-theme="dark"] .issued-credential-head small,html[data-theme="dark"] .issued-credential-row span,html[data-theme="dark"] .issued-credential-password span,html[data-theme="dark"] .issued-credential>p{color:#a4c3b2}
+html[data-theme="dark"] .issued-credential-row{border-color:#294638}
+html[data-theme="dark"] .issued-credential-row b{color:#e0eee6}
+html[data-theme="dark"] .issued-credential-password strong{background:#0d1712;border-color:#416b56;color:#c5f1d7}

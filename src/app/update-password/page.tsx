@@ -36,14 +36,14 @@ export default function UpdatePasswordPage() {
       const tokenType = url.searchParams.get("type");
 
       // Supabase email templates may send a token_hash instead of a PKCE code.
-      if (tokenHash && (tokenType === "recovery" || tokenType === "email")) {
+      if (tokenHash && (tokenType === "recovery" || tokenType === "email" || tokenType === "invite")) {
         const { data, error } = await supabase.auth.verifyOtp({
           token_hash: tokenHash,
-          type: tokenType === "email" ? "email" : "recovery",
+          type: tokenType === "invite" ? "invite" : tokenType === "email" ? "email" : "recovery",
         });
         if (!alive) return;
         if (error || !data.session) {
-          setError("Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru melalui halaman Lupa password.");
+          setError("Tautan undangan/pemulihan tidak valid atau sudah kedaluwarsa. Minta admin mengirim undangan baru atau gunakan Lupa password.");
         } else {
           setReady(true);
           window.history.replaceState({}, document.title, "/update-password");
@@ -55,7 +55,7 @@ export default function UpdatePasswordPage() {
       if (code) {
         const { data, error } = await supabase.auth.exchangeCodeForSession(code);
         if (!alive) return;
-        if (error || !data.session) setError("Tautan pemulihan tidak dapat diverifikasi. Minta tautan pemulihan baru melalui halaman Lupa password.");
+        if (error || !data.session) setError("Tautan tidak dapat diverifikasi atau sudah kedaluwarsa. Minta admin mengirim undangan baru atau gunakan Lupa password.");
         else {
           setReady(true);
           window.history.replaceState({}, document.title, "/update-password");
@@ -95,7 +95,9 @@ export default function UpdatePasswordPage() {
     if (password.length < 8) { setError("Password minimal 8 karakter."); return; }
     if (password !== confirm) { setError("Konfirmasi password belum sama."); return; }
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) { setLoading(false); setError("Sesi akun tidak ditemukan. Silakan buka kembali tautan undangan atau pemulihan."); return; }
+    const { error } = await supabase.auth.updateUser({ password, data: { ...userData.user.user_metadata, must_change_password: false } });
     setLoading(false);
     if (error) { setError(error.message); return; }
     setSuccess("Password berhasil diperbarui. Silakan masuk menggunakan password baru.");

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MailPlus, RefreshCw, Save, ShieldCheck, UserRound, Users, Send } from "lucide-react";
+import { MailPlus, RefreshCw, Save, ShieldCheck, UserRound, Users, Send, Copy, Check, KeyRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type FacilityUser = {
@@ -27,6 +27,8 @@ export default function UsersAccessPanel() {
   const [inviteName, setInviteName] = useState("");
   const [inviteRole, setInviteRole] = useState("apoteker");
   const [inviting, setInviting] = useState(false);
+  const [issuedCredential, setIssuedCredential] = useState<{ email: string; full_name: string; password: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const loadUsers = useCallback(async () => {
     setLoading(true); setError(""); setMessage("");
@@ -61,21 +63,36 @@ export default function UsersAccessPanel() {
   }
 
   async function sendInvite(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setError(""); setMessage(""); setInviting(true);
+    e.preventDefault(); setError(""); setMessage(""); setIssuedCredential(null); setCopied(false); setInviting(true);
     const { data, error: inviteError } = await createClient().functions.invoke("admin-invite-user", {
       body: { email: inviteEmail, full_name: inviteName, role: inviteRole },
     });
     if (inviteError || data?.error) {
       setError(data?.error || inviteError?.message || "Undangan gagal dikirim.");
     } else {
-      setMessage("Undangan berhasil dikirim ke " + inviteEmail + ". Minta pengguna memeriksa inbox dan folder spam.");
-      setInviteEmail(""); setInviteName(""); setInviteRole("apoteker"); setInviteOpen(false);
-      await loadUsers();
+      if (!data?.temporary_password) { setError("Undangan terkirim tetapi password sementara tidak diterima. Hubungi administrator sistem."); }
+      else {
+        setIssuedCredential({ email: data.email || inviteEmail, full_name: data.full_name || inviteName, password: data.temporary_password });
+        setMessage("Undangan email berhasil dikirim. Password sementara tersedia di bawah; sampaikan secara pribadi kepada pengguna.");
+        setInviteEmail(""); setInviteName(""); setInviteRole("apoteker"); setInviteOpen(false);
+        await loadUsers();
+      }
     }
     setInviting(false);
   }
 
   const activeCount = users.filter((u) => u.active).length;
+
+  async function copyCredential() {
+    if (!issuedCredential) return;
+    const text = `Akses SENAPHARM
+Email: ${issuedCredential.email}
+Password sementara: ${issuedCredential.password}
+Login: https://smart-pharmacy-inventory-alpha.vercel.app
+Setelah login, segera ganti password.`;
+    try { await navigator.clipboard.writeText(text); setCopied(true); }
+    catch { setError("Clipboard tidak tersedia. Salin password secara manual."); }
+  }
 
   return (
     <section className="panel users-panel">
@@ -92,7 +109,7 @@ export default function UsersAccessPanel() {
 
       {inviteOpen && (
         <form className="invite-form" onSubmit={sendInvite}>
-          <div className="invite-form-head"><div><b>Undang pengguna baru</b><p>Undangan akan dikirim melalui email untuk membuat password akun.</p></div><button type="button" className="invite-close" onClick={() => setInviteOpen(false)} aria-label="Tutup">×</button></div>
+          <div className="invite-form-head"><div><b>Undang pengguna baru</b><p>Email undangan dikirim otomatis dan password sementara dibuat khusus untuk akun ini.</p></div><button type="button" className="invite-close" onClick={() => setInviteOpen(false)} aria-label="Tutup">×</button></div>
           <div className="invite-fields">
             <label>Nama lengkap<input value={inviteName} onChange={(e) => setInviteName(e.target.value)} required minLength={2} maxLength={120} placeholder="Nama petugas" /></label>
             <label>Email aktif<input type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required placeholder="nama@contoh.com" /></label>
@@ -100,6 +117,17 @@ export default function UsersAccessPanel() {
           </div>
           <div className="invite-form-footer"><span>Pengguna akan terhubung otomatis ke fasilitas ini.</span><button className="users-invite-button" type="submit" disabled={inviting}><Send /> {inviting ? "Mengirim..." : "Kirim Undangan"}</button></div>
         </form>
+      )}
+
+      {issuedCredential && (
+        <div className="issued-credential" role="status">
+          <div className="issued-credential-head"><KeyRound /><div><b>Akun berhasil dibuat</b><small>Password sementara hanya ditampilkan pada sesi ini. Bagikan melalui kanal pribadi.</small></div></div>
+          <div className="issued-credential-row"><span>Nama</span><b>{issuedCredential.full_name}</b></div>
+          <div className="issued-credential-row"><span>Email</span><b>{issuedCredential.email}</b></div>
+          <div className="issued-credential-password"><span>Password sementara</span><strong>{issuedCredential.password}</strong></div>
+          <button type="button" className="users-invite-button credential-copy" onClick={() => void copyCredential()}>{copied ? <Check /> : <Copy />}{copied ? "Tersalin" : "Salin data akses"}</button>
+          <p>Pengguna harus membuka email undangan untuk mengaktifkan akun, lalu mengganti password sementara setelah masuk.</p>
+        </div>
       )}
 
       {loading ? <div className="users-loading">Memuat pengguna dari Supabase...</div> : (

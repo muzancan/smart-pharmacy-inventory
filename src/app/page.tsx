@@ -28,13 +28,14 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError("");
-    const { error } = await createClient().auth.signInWithPassword({ email, password });
+    const { data, error } = await createClient().auth.signInWithPassword({ email, password });
     if (error) {
       setError(error.message);
       setLoading(false);
       return;
     }
-    router.push("/dashboard");
+    if (data.user?.user_metadata?.must_change_password === true) router.replace("/update-password");
+    else router.push("/dashboard");
     router.refresh();
   }
 
