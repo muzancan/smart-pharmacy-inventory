@@ -109,3 +109,10 @@
     display: none !important;
   }
 }
+
+.inv-scanner-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;color:#c5ddd2;font-size:10px}
+.inv-scanner-toolbar select{max-width:100%;min-width:160px;height:34px;padding:0 9px;border:1px solid #45685b;border-radius:7px;background:#18352c;color:#e5f2ec;font-size:10px}
+#senapharm-barcode-reader{width:100%;min-height:120px;overflow:hidden;border-radius:8px;background:#07130f}
+#senapharm-barcode-reader video{width:100%!important;max-height:320px!important;object-fit:cover!important}
+#senapharm-barcode-reader__dashboard_section_csr button{border:0;border-radius:7px;padding:7px 10px;background:#e7f5ee;color:#087e68;font-size:10px}
+@media(max-width:680px){.inv-scanner-toolbar{align-items:stretch;flex-direction:column}.inv-scanner-toolbar select{width:100%}}
