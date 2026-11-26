@@ -1138,3 +1138,13 @@ html[data-theme="dark"] .issued-credential-head small,html[data-theme="dark"] .i
 html[data-theme="dark"] .issued-credential-row{border-color:#294638}
 html[data-theme="dark"] .issued-credential-row b{color:#e0eee6}
 html[data-theme="dark"] .issued-credential-password strong{background:#0d1712;border-color:#416b56;color:#c5f1d7}
+
+/* Facility user deletion action */
+.user-row-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.user-delete{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid #f0c7c4;border-radius:9px;background:#fff7f6;color:#b83e36;font:600 11px inherit;cursor:pointer;white-space:nowrap}
+.user-delete svg{width:14px;height:14px}
+.user-delete:hover:not(:disabled){background:#feeceb;border-color:#e7a6a0}
+.user-delete:disabled{opacity:.55;cursor:not-allowed}
+html[data-theme="dark"] .user-delete{background:#321d1c;border-color:#75413d;color:#ffaaa3}
+html[data-theme="dark"] .user-delete:hover:not(:disabled){background:#482522;border-color:#a65a52}
+@media(max-width:720px){.user-row-actions{min-width:112px;flex-direction:column;align-items:stretch}.user-row-actions .user-save,.user-row-actions .user-delete{width:100%}}
