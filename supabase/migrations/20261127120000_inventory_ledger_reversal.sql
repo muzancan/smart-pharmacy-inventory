@@ -139,8 +139,10 @@ grant execute on function private.reverse_inventory_transaction(uuid,text) to au
 revoke all on function private.prevent_inventory_transaction_mutation() from public,anon,authenticated;
 revoke all on function private.validate_inventory_transaction_reversal() from public,anon,authenticated;
 
+grant usage on schema private to authenticated;
+
 create or replace function public.reverse_inventory_transaction(p_transaction_id uuid,p_reason text)
-returns jsonb language sql security definer set search_path = ''
+returns jsonb language sql security invoker set search_path = ''
 as $function$
   select private.reverse_inventory_transaction(p_transaction_id,p_reason);
 $function$;
