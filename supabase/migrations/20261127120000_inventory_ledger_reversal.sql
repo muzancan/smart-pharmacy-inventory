@@ -6,9 +6,14 @@ alter table public.inventory_transactions
   add column if not exists reversal_of_id uuid,
   add column if not exists reversal_reason text;
 
-alter table public.inventory_transactions
-  add constraint inventory_transactions_reversal_of_id_fkey
-  foreign key (reversal_of_id) references public.inventory_transactions(id);
+do $migration$
+begin
+  if not exists (select 1 from pg_constraint where conrelid='public.inventory_transactions'::regclass and conname='inventory_transactions_reversal_of_id_fkey') then
+    alter table public.inventory_transactions add constraint inventory_transactions_reversal_of_id_fkey
+      foreign key (reversal_of_id) references public.inventory_transactions(id);
+  end if;
+end
+$migration$;
 
 create unique index if not exists inventory_transactions_one_reversal_per_original
   on public.inventory_transactions(reversal_of_id)
@@ -23,6 +28,8 @@ alter table public.inventory_transactions
     'saldo_awal','penerimaan','pengeluaran','penyesuaian','retur','reversal'
   ]));
 
+alter table public.inventory_transactions
+  drop constraint if exists inventory_transactions_reversal_metadata_check;
 alter table public.inventory_transactions
   add constraint inventory_transactions_reversal_metadata_check
   check (
