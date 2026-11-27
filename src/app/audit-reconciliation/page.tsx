@@ -11,7 +11,7 @@ type ReceiptRow={receipt_id:string;facility_id:string;location_id:string;locatio
 const db=createClient(),n=(x:number|string|null|undefined)=>Number(x||0),fmt=(x:number)=>x.toLocaleString("id-ID",{maximumFractionDigits:3});
 const csv=(name:string,rows:(string|number|null|undefined)[][])=>{const body="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const url=URL.createObjectURL(new Blob([body],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);};
 export default function AuditReconciliationPage(){
- const router=useRouter();const[busy,setBusy]=useState(true),[error,setError]=useState(""),[facility,setFacility]=useState(""),[from,setFrom]=useState(""),[to,setTo]=useState(""),[opname,setOpname]=useState<OpnameRow[]>([]),[receipts,setReceipts]=useState<ReceiptRow[]>([]),[opening,setOpening]=useState<Record<string,string>>({});
+ const router=useRouter();const[busy,setBusy]=useState(true),[error,setError]=useState(""),[facility,setFacility]=useState(""),[from,setFrom]=useState(""),[to,setTo]=useState(""),[opname,setOpname]=useState<OpnameRow[]>([]),[receipts,setReceipts]=useState<ReceiptRow[]>([]);
  const load=useCallback(async()=>{setBusy(true);setError("");try{
   const{data:{user},error:ae}=await db.auth.getUser();if(ae||!user){router.replace("/");return;}
   const{data:p,error:pe}=await db.from("profiles").select("facility_id,role,active").eq("id",user.id).single();
