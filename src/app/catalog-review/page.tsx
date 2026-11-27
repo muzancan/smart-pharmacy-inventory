@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, ClipboardList, Search, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, Check, ClipboardList, Search, ShieldCheck, X, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type CatalogRow = {
@@ -26,6 +26,7 @@ export default function CatalogReviewPage() {
   const [role, setRole] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("semua");
   const [selected, setSelected] = useState<CatalogRow | null>(null);
@@ -57,6 +58,32 @@ export default function CatalogReviewPage() {
   const counts = { total: rows.length, pending: rows.filter(r => r.review_status === "pending").length, approved: rows.filter(r => r.review_status === "approved").length, correction: rows.filter(r => r.review_status === "needs_correction").length };
 
   function openReview(row: CatalogRow) { setSelected(row); setDraft({ ...row, review_status: row.review_status === "pending" ? "in_review" : row.review_status }); setNotice(""); setError(""); }
+  async function suggestWithAI() {
+    if (!selected || aiBusy) return;
+    setAiBusy(true); setError("");
+    try {
+      const response = await fetch("/api/master-item/suggest", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item_name: draft.normalized_item_name || selected.raw_item_name, item_type: draft.proposed_inventory_category === "bmhp" ? "bmhp" : "obat" })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Saran AI tidak tersedia.");
+      setDraft(v => ({
+        ...v,
+        generic_name: v.generic_name || data.generic_name || "",
+        ingredient_text: v.ingredient_text || data.ingredient_text || "",
+        strength: v.strength || data.strength || "",
+        dosage_form: v.dosage_form || data.dosage_form || "",
+        route_of_administration: v.route_of_administration || data.route_of_administration || "",
+        proposed_inventory_category: v.proposed_inventory_category === "belum_diklasifikasi" ? (data.proposed_inventory_category || v.proposed_inventory_category) : v.proposed_inventory_category,
+        review_notes: [v.review_notes, "Saran AI dibuat sebagai draf; wajib dicocokkan dengan label/kemasan."].filter(Boolean).join(" ")
+      }));
+      setNotice("Saran AI dimasukkan sebagai draf. Periksa kemasan dan koreksi sebelum menyetujui.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal meminta saran AI.");
+    } finally { setAiBusy(false); }
+  }
+
   async function saveReview(nextStatus?: string) {
     if (!selected || !facilityId || !canReview || saving) return;
     const status = nextStatus ?? String(draft.review_status ?? selected.review_status);
@@ -120,7 +147,7 @@ export default function CatalogReviewPage() {
     {selected && <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/50 p-3 py-8 md:p-8" role="dialog" aria-modal="true" aria-label="Review item katalog">
       <section className="my-auto w-full max-w-4xl rounded-2xl bg-white shadow-2xl">
         <header className="flex items-center justify-between border-b border-slate-100 p-5"><div><div className="text-xs font-semibold tracking-widest text-emerald-700">VERIFIKASI KATALOG</div><h2 className="mt-1 text-xl font-semibold">{selected.raw_item_name}</h2><p className="text-xs text-slate-400">Kode sumber: {selected.source_item_code}</p></div><button onClick={()=>setSelected(null)} className="rounded-lg p-2 hover:bg-slate-100" aria-label="Tutup"><X/></button></header>
-        <div className="grid gap-4 p-5 md:grid-cols-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3"><p className="text-xs text-slate-500">AI hanya memberi usulan. Verifikasi akhir tetap dilakukan petugas berwenang.</p><button onClick={()=>void suggestWithAI()} disabled={aiBusy} className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800 disabled:opacity-50"><Sparkles size={15}/>{aiBusy ? "Menganalisis..." : "Bantu identifikasi dengan AI"}</button></div><div className="grid gap-4 p-5 md:grid-cols-2">
           <label><span className={labelClass}>Nama item normalisasi</span><input className={fieldClass} value={draft.normalized_item_name??""} onChange={e=>setDraft(v=>({...v,normalized_item_name:e.target.value}))}/></label>
           <label><span className={labelClass}>Kategori</span><select className={fieldClass} value={draft.proposed_inventory_category??"belum_diklasifikasi"} onChange={e=>setDraft(v=>({...v,proposed_inventory_category:e.target.value}))}>{categories.map(v=><option key={v} value={v}>{v.replaceAll("_"," ")}</option>)}</select></label>
           <label><span className={labelClass}>Nama generik</span><input className={fieldClass} value={draft.generic_name??""} onChange={e=>setDraft(v=>({...v,generic_name:e.target.value}))}/></label>
