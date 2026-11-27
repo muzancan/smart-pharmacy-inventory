@@ -87,8 +87,11 @@ export default function CatalogReviewPage() {
   async function saveReview(nextStatus?: string) {
     if (!selected || !facilityId || !canReview || saving) return;
     const status = nextStatus ?? String(draft.review_status ?? selected.review_status);
-    if (status === "approved" && (!draft.generic_name?.trim() || !draft.strength?.trim() || !draft.dosage_form?.trim() || !draft.proposed_inventory_category || draft.proposed_inventory_category === "belum_diklasifikasi")) {
-      setError("Sebelum disetujui, lengkapi nama generik, kekuatan, bentuk sediaan, dan kategori item."); return;
+    if (status === "approved" && (!draft.normalized_item_name?.trim() || !draft.proposed_inventory_category || draft.proposed_inventory_category === "belum_diklasifikasi")) {
+      setError("Sebelum disetujui, lengkapi nama standar dan kategori item."); return;
+    }
+    if (status === "approved" && draft.proposed_inventory_category === "obat" && (!draft.generic_name?.trim() || !draft.strength?.trim() || !draft.dosage_form?.trim())) {
+      setError("Untuk obat, lengkapi nama generik/zat aktif, kekuatan, dan bentuk sediaan sebelum disetujui."); return;
     }
     setSaving(true); setError("");
     const { data: { user } } = await db.auth.getUser();
