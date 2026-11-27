@@ -10,6 +10,10 @@ type Item={id:string;item_name:string;item_code:string|null;base_unit:string;is_
 type Batch={id:string;item_id:string;batch_number:string;expiry_date:string|null};
 type Session={id:string;opname_number:string;opname_date:string;opname_type:string;status:string;notes:string|null;created_at:string;posted_at:string|null;location_id:string};
 type Line={id:string;session_id:string;item_id:string;batch_id:string;physical_quantity:number|string;system_quantity:number|string;unit:string;line_notes:string|null;counted_at:string|null;system_snapshot_at:string|null;inventory_items:Item|Item[]|null;inventory_batches:Batch|Batch[]|null};
+type ScannerCamera={id:string;label:string};
+type ScannerInstance={start:(cameraId:string,config:{fps:number;qrbox:{width:number;height:number}},onScan:(decoded:string)=>void,onError:()=>void)=>Promise<void>;stop:()=>Promise<void>;clear:()=>void};
+type ScannerConstructor={new(elementId:string,config:{verbose:boolean}):ScannerInstance;getCameras:()=>Promise<ScannerCamera[]>};
+type ScannerWindow=Window&{Html5Qrcode?:ScannerConstructor;__soBarcodeScanner?:ScannerInstance|null};
 const db=createClient(),num=(v:number|string)=>Number(v||0),fmt=(v:number)=>v.toLocaleString("id-ID",{maximumFractionDigits:3}),today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const one=<T,>(v:T|T[]|null):T|null=>Array.isArray(v)?v[0]||null:v;
 export default function StockOpnamePage(){
@@ -56,18 +60,19 @@ export default function StockOpnamePage(){
   setCameraOpen(true);
   try{
    await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
-   const w=window as any;
+   const w=window as ScannerWindow;
    if(!w.Html5Qrcode)await new Promise<void>((resolve,reject)=>{const s=document.createElement("script");s.src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";s.onload=()=>resolve();s.onerror=()=>reject(new Error("Pustaka pemindai gagal dimuat."));document.head.appendChild(s);});
-   const cameras=await w.Html5Qrcode.getCameras();if(!cameras?.length)throw new Error("Kamera tidak ditemukan.");
-   const camera=cameras.find((x:any)=>/back|rear|environment|belakang/i.test(x.label))||cameras[0];
-   const scanner=new w.Html5Qrcode("so-barcode-reader",{verbose:false});
+   const Scanner=w.Html5Qrcode;if(!Scanner)throw new Error("Pustaka pemindai belum siap.");
+   const cameras=await Scanner.getCameras();if(!cameras.length)throw new Error("Kamera tidak ditemukan.");
+   const camera=cameras.find(x=>/back|rear|environment|belakang/i.test(x.label))||cameras[0];
+   const scanner=new Scanner("so-barcode-reader",{verbose:false});
    w.__soBarcodeScanner=scanner;
    await scanner.start(camera.id,{fps:15,qrbox:{width:260,height:100}},async(decoded:string)=>{
     await resolveBarcode(decoded);try{await scanner.stop();scanner.clear();}catch{}w.__soBarcodeScanner=null;setCameraOpen(false);
    },()=>{});
   }catch(e){setCameraOpen(false);setError(e instanceof Error?e.message:"Kamera tidak dapat digunakan.");}
  }
- async function closeCameraScanner(){const w=window as any,scanner=w.__soBarcodeScanner;if(scanner){try{await scanner.stop();}catch{}try{scanner.clear();}catch{}w.__soBarcodeScanner=null;}setCameraOpen(false);}
+ async function closeCameraScanner(){const w=window as ScannerWindow,scanner=w.__soBarcodeScanner;if(scanner){try{await scanner.stop();}catch{}try{scanner.clear();}catch{}w.__soBarcodeScanner=null;}setCameraOpen(false);}
  async function createSession(e:React.FormEvent){
   e.preventDefault();if(!facility||!location||!canCount)return;setSaving(true);setError("");setNotice("");
   const{data:current,error:balanceError}=await db.from("v_stock_balances").select("item_id,batch_id,location_id,current_quantity,unit").eq("facility_id",facility).eq("location_id",location);
