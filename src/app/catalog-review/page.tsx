@@ -10,6 +10,7 @@ type CatalogRow = {
   proposed_inventory_category: string; proposed_therapeutic_class: string | null;
   proposed_therapeutic_subclass: string | null; ingredient_text: string | null; generic_name: string | null;
   strength: string | null; dosage_form: string | null; route_of_administration: string | null;
+  proposed_base_unit: string | null; linked_inventory_item_id: string | null;
   fornas_status: string; review_status: string; review_notes: string | null;
 };
 const categories = ["obat", "bmhp", "alkes", "reagen", "lainnya", "belum_diklasifikasi"];
@@ -48,7 +49,7 @@ export default function CatalogReviewPage() {
     }
     setFacilityId(profile.facility_id); setRole(profile.role);
     const { data, error: queryError } = await db.from("catalog_staging")
-      .select("id,source_item_code,raw_item_name,normalized_item_name,proposed_inventory_category,proposed_therapeutic_class,proposed_therapeutic_subclass,ingredient_text,generic_name,strength,dosage_form,route_of_administration,fornas_status,review_status,review_notes")
+      .select("id,source_item_code,raw_item_name,normalized_item_name,proposed_inventory_category,proposed_therapeutic_class,proposed_therapeutic_subclass,ingredient_text,generic_name,strength,dosage_form,route_of_administration,proposed_base_unit,linked_inventory_item_id,fornas_status,review_status,review_notes")
       .eq("facility_id", profile.facility_id).order("raw_item_name");
     if (queryError) setError(queryError.message); else setRows((data ?? []) as CatalogRow[]);
     setLoading(false);
@@ -89,8 +90,8 @@ export default function CatalogReviewPage() {
   async function saveReview(nextStatus?: string) {
     if (!selected || !facilityId || !canReview || saving) return;
     const status = nextStatus ?? String(draft.review_status ?? selected.review_status);
-    if (status === "approved" && (!draft.normalized_item_name?.trim() || !draft.proposed_inventory_category || draft.proposed_inventory_category === "belum_diklasifikasi")) {
-      setError("Sebelum disetujui, lengkapi nama standar dan kategori item."); return;
+    if (status === "approved" && (!draft.normalized_item_name?.trim() || !draft.proposed_inventory_category || !["obat","bmhp"].includes(String(draft.proposed_inventory_category)) || !draft.proposed_base_unit?.trim())) {
+      setError("Sebelum disetujui, lengkapi nama standar, kategori Obat/BMHP, dan satuan dasar inventaris."); return;
     }
     if (status === "approved" && draft.proposed_inventory_category === "obat" && (!draft.generic_name?.trim() || !draft.ingredient_text?.trim() || !draft.strength?.trim() || !draft.dosage_form?.trim() || !draft.route_of_administration?.trim())) {
       setError("Untuk obat, lengkapi nama generik, bahan aktif/komposisi, kekuatan, bentuk sediaan, dan rute pemberian sebelum disetujui."); return;
@@ -110,6 +111,7 @@ export default function CatalogReviewPage() {
       strength: draft.strength?.trim() || null,
       dosage_form: draft.dosage_form?.trim() || null,
       route_of_administration: draft.route_of_administration?.trim() || null,
+      proposed_base_unit: draft.proposed_base_unit?.trim() || null,
       fornas_status: draft.fornas_status,
       review_status: status,
       review_notes: draft.review_notes?.trim() || null,
@@ -119,7 +121,7 @@ export default function CatalogReviewPage() {
     const { error: updateError } = await db.from("catalog_staging").update(payload)
       .eq("id", selected.id).eq("facility_id", facilityId);
     if (updateError) setError(updateError.message);
-    else { setNotice("Review tersimpan. Data staging belum mengubah stok atau inventaris."); setSelected(null); await load(); }
+    else { setNotice(status === "approved" ? "Item disetujui dan berhasil disinkronkan ke Master Inventaris. Saldo stok tidak berubah." : "Review tersimpan."); setSelected(null); await load(); }
     setSaving(false);
   }
 
@@ -149,7 +151,7 @@ export default function CatalogReviewPage() {
           <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={17}/><input className={fieldClass+" pl-10"} placeholder="Cari nama obat, kode, bahan aktif..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
           <div className="grid grid-cols-2 gap-2 md:w-[520px] md:grid-cols-4"><select aria-label="Filter status review" className={fieldClass} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="semua">Semua status</option>{reviewStatuses.map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select aria-label="Filter kategori" className={fieldClass} value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="semua">Semua kategori</option>{categories.map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select aria-label="Filter Fornas" className={fieldClass} value={fornasFilter} onChange={e=>setFornasFilter(e.target.value)}><option value="semua">Semua Fornas</option>{fornasStatuses.map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select aria-label="Urutkan katalog" className={fieldClass} value={sortOrder} onChange={e=>setSortOrder(e.target.value)}><option value="name">Nama A–Z</option><option value="pending">Pending dahulu</option><option value="code">Kode item</option></select></div>
         </div>
-        {loading ? <div className="p-12 text-center text-sm text-slate-500">Memuat katalog...</div> : filtered.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Kode / Nama item</th><th className="px-4 py-3">Kategori</th><th className="px-4 py-3">Kelas terapi</th><th className="px-4 py-3">Fornas</th><th className="px-4 py-3">Status review</th><th className="px-4 py-3"></th></tr></thead><tbody className="divide-y divide-slate-100">{filtered.map(row=><tr key={row.id} className="hover:bg-slate-50"><td className="px-4 py-3"><div className="font-semibold text-slate-800">{row.normalized_item_name || row.raw_item_name}</div><div className="mt-1 text-xs text-slate-400">{row.source_item_code}</div></td><td className="px-4 py-3">{row.proposed_inventory_category.replaceAll("_"," ")}</td><td className="px-4 py-3">{row.proposed_therapeutic_class || "—"}</td><td className="px-4 py-3">{row.fornas_status.replaceAll("_"," ")}</td><td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs">{row.review_status.replaceAll("_"," ")}</span></td><td className="px-4 py-3 text-right"><button onClick={()=>openReview(row)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:border-emerald-400 hover:text-emerald-700">Review</button></td></tr>)}</tbody></table></div> : <div className="p-12 text-center"><ClipboardList className="mx-auto text-slate-300" size={32}/><p className="mt-3 font-medium">Belum ada item staging</p><p className="mt-1 text-sm text-slate-500">Data akan tampil setelah file master obat diimpor ke catalog_staging.</p></div>}
+        {loading ? <div className="p-12 text-center text-sm text-slate-500">Memuat katalog...</div> : filtered.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Kode / Nama item</th><th className="px-4 py-3">Kategori</th><th className="px-4 py-3">Kelas terapi</th><th className="px-4 py-3">Fornas</th><th className="px-4 py-3">Status review</th><th className="px-4 py-3"></th></tr></thead><tbody className="divide-y divide-slate-100">{filtered.map(row=><tr key={row.id} className="hover:bg-slate-50"><td className="px-4 py-3"><div className="font-semibold text-slate-800">{row.normalized_item_name || row.raw_item_name}</div><div className="mt-1 text-xs text-slate-400">{row.source_item_code}</div></td><td className="px-4 py-3">{row.proposed_inventory_category.replaceAll("_"," ")}</td><td className="px-4 py-3">{row.proposed_therapeutic_class || "—"}</td><td className="px-4 py-3">{row.fornas_status.replaceAll("_"," ")}</td><td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs">{row.review_status.replaceAll("_"," ")}</span>{row.linked_inventory_item_id && <div className="mt-1 text-[11px] font-medium text-emerald-700">Tersinkron ke inventaris</div>}</td><td className="px-4 py-3 text-right"><button onClick={()=>openReview(row)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:border-emerald-400 hover:text-emerald-700">Review</button></td></tr>)}</tbody></table></div> : <div className="p-12 text-center"><ClipboardList className="mx-auto text-slate-300" size={32}/><p className="mt-3 font-medium">Belum ada item staging</p><p className="mt-1 text-sm text-slate-500">Data akan tampil setelah file master obat diimpor ke catalog_staging.</p></div>}
         <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">Menampilkan {filtered.length} dari {rows.length} item · Fasilitas aktif dibatasi melalui RLS Supabase</div>
       </section>
       {!canReview && <p className="text-sm text-amber-700">Akun Anda hanya dapat melihat katalog. Review memerlukan role admin atau apoteker.</p>}
@@ -165,6 +167,7 @@ export default function CatalogReviewPage() {
           <label><span className={labelClass}>Bahan aktif / komposisi</span><input className={fieldClass} value={draft.ingredient_text??""} onChange={e=>setDraft(v=>({...v,ingredient_text:e.target.value}))}/></label>
           <label><span className={labelClass}>Kekuatan</span><input className={fieldClass} placeholder="Contoh: 500 mg" value={draft.strength??""} onChange={e=>setDraft(v=>({...v,strength:e.target.value}))}/></label>
           <label><span className={labelClass}>Bentuk sediaan</span><input className={fieldClass} placeholder="Contoh: tablet" value={draft.dosage_form??""} onChange={e=>setDraft(v=>({...v,dosage_form:e.target.value}))}/></label>
+          <label><span className={labelClass}>Satuan dasar inventaris *</span><input className={fieldClass} placeholder="Contoh: tablet, kapsul, botol, vial, pcs, mL" value={draft.proposed_base_unit??""} onChange={e=>setDraft(v=>({...v,proposed_base_unit:e.target.value}))}/></label>
           <label><span className={labelClass}>Rute pemberian</span><input className={fieldClass} placeholder="Contoh: oral" value={draft.route_of_administration??""} onChange={e=>setDraft(v=>({...v,route_of_administration:e.target.value}))}/></label>
           <label><span className={labelClass}>Kelas terapi</span><input className={fieldClass} value={draft.proposed_therapeutic_class??""} onChange={e=>setDraft(v=>({...v,proposed_therapeutic_class:e.target.value}))}/></label>
           <label><span className={labelClass}>Subkelas terapi</span><input className={fieldClass} value={draft.proposed_therapeutic_subclass??""} onChange={e=>setDraft(v=>({...v,proposed_therapeutic_subclass:e.target.value}))}/></label>
