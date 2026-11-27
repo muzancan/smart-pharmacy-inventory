@@ -24,10 +24,11 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.1 } }),
       signal: AbortSignal.timeout(18000)
     });
-    const payload = await response.json().catch(() => ({}));
+    type GeminiPayload = { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+    const payload = await response.json().catch(() => ({})) as GeminiPayload;
     if (!response.ok) return NextResponse.json({ error: "AI tidak berhasil menganalisis nama item. Periksa konfigurasi Gemini atau coba lagi." }, { status: 502 });
     const raw = payload?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("").trim() || "{}";
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
     return NextResponse.json({ generic_name: String(parsed.generic_name || ""), ingredient_text: String(parsed.ingredient_text || ""), dosage_form: String(parsed.dosage_form || ""), strength: String(parsed.strength || ""), route_of_administration: String(parsed.route_of_administration || ""), proposed_inventory_category: ["obat","bmhp","alkes","reagen","lainnya","belum_diklasifikasi"].includes(String(parsed.proposed_inventory_category || "")) ? String(parsed.proposed_inventory_category) : "belum_diklasifikasi" });
   } catch {
     return NextResponse.json({ error: "Koneksi AI gagal atau waktu analisis habis." }, { status: 503 });
