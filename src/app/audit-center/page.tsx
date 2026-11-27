@@ -22,6 +22,7 @@ export default function AuditCenterPage(){
    const {data:{user},error:authError}=await db.auth.getUser(); if(authError||!user) {router.replace("/");return;}
    const {data:profile,error:profileError}=await db.from("profiles").select("facility_id,role").eq("id",user.id).eq("active",true).single();
    if(profileError||!profile?.facility_id) throw new Error("Profil fasilitas aktif tidak ditemukan.");
+   if(!["admin","apoteker"].includes(profile.role||"")) throw new Error("Pusat Audit hanya dapat diakses oleh admin atau apoteker aktif.");
    setFacility(profile.facility_id);setRole(profile.role||"");
    const [t,i,b,l,d,s,a]=await Promise.all([
     db.from("inventory_transactions").select("id,transaction_date,transaction_type,quantity_delta,unit,source_type,source_id,notes,created_at,item_id,batch_id,location_id,created_by,reversal_of_id,reversal_reason").eq("facility_id",profile.facility_id).order("transaction_date",{ascending:false}).limit(1000),
