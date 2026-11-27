@@ -51,7 +51,7 @@ export default function CatalogReviewPage() {
     setLoading(false);
   }, [db, router]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const timer = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(timer); }, [load]);
   const canReview = ["admin", "apoteker"].includes(role);
   const filtered = rows.filter(row => (statusFilter === "semua" || row.review_status === statusFilter) &&
     [row.source_item_code, row.raw_item_name, row.normalized_item_name ?? "", row.generic_name ?? "", row.ingredient_text ?? ""].join(" ").toLowerCase().includes(query.toLowerCase()));
