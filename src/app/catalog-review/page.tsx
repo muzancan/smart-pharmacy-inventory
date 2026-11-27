@@ -29,6 +29,9 @@ export default function CatalogReviewPage() {
   const [aiBusy, setAiBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("semua");
+  const [categoryFilter, setCategoryFilter] = useState("semua");
+  const [fornasFilter, setFornasFilter] = useState("semua");
+  const [sortOrder, setSortOrder] = useState("name");
   const [selected, setSelected] = useState<CatalogRow | null>(null);
   const [draft, setDraft] = useState<Partial<CatalogRow>>({});
   const [notice, setNotice] = useState("");
@@ -53,8 +56,7 @@ export default function CatalogReviewPage() {
 
   useEffect(() => { const timer = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(timer); }, [load]);
   const canReview = ["admin", "apoteker"].includes(role);
-  const filtered = rows.filter(row => (statusFilter === "semua" || row.review_status === statusFilter) &&
-    [row.source_item_code, row.raw_item_name, row.normalized_item_name ?? "", row.generic_name ?? "", row.ingredient_text ?? ""].join(" ").toLowerCase().includes(query.toLowerCase()));
+  const filtered = rows.filter(row => (statusFilter === "semua" || row.review_status === statusFilter) && (categoryFilter === "semua" || row.proposed_inventory_category === categoryFilter) && (fornasFilter === "semua" || row.fornas_status === fornasFilter) && [row.source_item_code, row.raw_item_name, row.normalized_item_name ?? "", row.generic_name ?? "", row.ingredient_text ?? "", row.proposed_therapeutic_class ?? ""].join(" ").toLowerCase().includes(query.toLowerCase())).sort((a,b) => sortOrder === "name" ? (a.normalized_item_name || a.raw_item_name).localeCompare(b.normalized_item_name || b.raw_item_name, "id") : sortOrder === "pending" ? Number(a.review_status !== "pending") - Number(b.review_status !== "pending") || a.raw_item_name.localeCompare(b.raw_item_name, "id") : a.source_item_code.localeCompare(b.source_item_code, "id"));
   const counts = { total: rows.length, pending: rows.filter(r => r.review_status === "pending").length, approved: rows.filter(r => r.review_status === "approved").length, correction: rows.filter(r => r.review_status === "needs_correction").length };
 
   function openReview(row: CatalogRow) { setSelected(row); setDraft({ ...row, review_status: row.review_status === "pending" ? "in_review" : row.review_status }); setNotice(""); setError(""); }
@@ -90,8 +92,11 @@ export default function CatalogReviewPage() {
     if (status === "approved" && (!draft.normalized_item_name?.trim() || !draft.proposed_inventory_category || draft.proposed_inventory_category === "belum_diklasifikasi")) {
       setError("Sebelum disetujui, lengkapi nama standar dan kategori item."); return;
     }
-    if (status === "approved" && draft.proposed_inventory_category === "obat" && (!draft.generic_name?.trim() || !draft.strength?.trim() || !draft.dosage_form?.trim())) {
-      setError("Untuk obat, lengkapi nama generik/zat aktif, kekuatan, dan bentuk sediaan sebelum disetujui."); return;
+    if (status === "approved" && draft.proposed_inventory_category === "obat" && (!draft.generic_name?.trim() || !draft.ingredient_text?.trim() || !draft.strength?.trim() || !draft.dosage_form?.trim() || !draft.route_of_administration?.trim())) {
+      setError("Untuk obat, lengkapi nama generik, bahan aktif/komposisi, kekuatan, bentuk sediaan, dan rute pemberian sebelum disetujui."); return;
+    }
+    if (status === "approved" && ["belum_diverifikasi", "perlu_klarifikasi"].includes(String(draft.fornas_status))) {
+      setError("Status Fornas masih belum diverifikasi atau perlu klarifikasi. Verifikasi terlebih dahulu sebelum menyetujui item."); return;
     }
     setSaving(true); setError("");
     const { data: { user } } = await db.auth.getUser();
@@ -130,8 +135,11 @@ export default function CatalogReviewPage() {
         <button onClick={() => void load()} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium hover:bg-slate-100">Muat ulang</button>
       </header>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[["TOTAL ITEM", counts.total],["MENUNGGU REVIEW",counts.pending],["DISETUJUI",counts.approved],["PERLU KOREKSI",counts.correction]].map(([label,value])=><div key={label} className="rounded-2xl border border-slate-200 bg-white p-4"><div className="text-xs font-semibold tracking-wide text-slate-500">{label}</div><div className="mt-2 text-3xl font-semibold tabular-nums">{value}</div></div>)}
+      <section className="space-y-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[["TOTAL ITEM", counts.total, "semua"],["MENUNGGU REVIEW",counts.pending,"pending"],["DISETUJUI",counts.approved,"approved"],["PERLU KOREKSI",counts.correction,"needs_correction"]].map(([label,value,status])=><button type="button" key={label} onClick={()=>setStatusFilter(String(status))} className={`rounded-2xl border bg-white p-4 text-left transition hover:border-emerald-300 hover:shadow-sm ${statusFilter===status?"border-emerald-400 ring-2 ring-emerald-100":"border-slate-200"}`}><div className="text-xs font-semibold tracking-wide text-slate-500">{label}</div><div className="mt-2 text-3xl font-semibold tabular-nums">{value}</div></button>)}
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-3"><div className="mb-2 flex items-center justify-between text-xs text-slate-500"><span>Progress persetujuan katalog</span><strong className="text-slate-700">{counts.total ? Math.round(counts.approved/counts.total*100) : 0}%</strong></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{width:`${counts.total ? counts.approved/counts.total*100 : 0}%`}} /></div><p className="mt-2 text-xs text-slate-400">{counts.approved} dari {counts.total} item disetujui · persetujuan tetap dilakukan manual</p></div>
       </section>
 
       {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
@@ -139,7 +147,7 @@ export default function CatalogReviewPage() {
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 md:flex-row">
           <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={17}/><input className={fieldClass+" pl-10"} placeholder="Cari nama obat, kode, bahan aktif..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
-          <select className={fieldClass+" md:w-56"} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="semua">Semua status</option>{reviewStatuses.map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>
+          <div className="grid grid-cols-2 gap-2 md:w-[520px] md:grid-cols-4"><select aria-label="Filter status review" className={fieldClass} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="semua">Semua status</option>{reviewStatuses.map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select aria-label="Filter kategori" className={fieldClass} value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="semua">Semua kategori</option>{categories.map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select aria-label="Filter Fornas" className={fieldClass} value={fornasFilter} onChange={e=>setFornasFilter(e.target.value)}><option value="semua">Semua Fornas</option>{fornasStatuses.map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select aria-label="Urutkan katalog" className={fieldClass} value={sortOrder} onChange={e=>setSortOrder(e.target.value)}><option value="name">Nama A–Z</option><option value="pending">Pending dahulu</option><option value="code">Kode item</option></select></div>
         </div>
         {loading ? <div className="p-12 text-center text-sm text-slate-500">Memuat katalog...</div> : filtered.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Kode / Nama item</th><th className="px-4 py-3">Kategori</th><th className="px-4 py-3">Kelas terapi</th><th className="px-4 py-3">Fornas</th><th className="px-4 py-3">Status review</th><th className="px-4 py-3"></th></tr></thead><tbody className="divide-y divide-slate-100">{filtered.map(row=><tr key={row.id} className="hover:bg-slate-50"><td className="px-4 py-3"><div className="font-semibold text-slate-800">{row.normalized_item_name || row.raw_item_name}</div><div className="mt-1 text-xs text-slate-400">{row.source_item_code}</div></td><td className="px-4 py-3">{row.proposed_inventory_category.replaceAll("_"," ")}</td><td className="px-4 py-3">{row.proposed_therapeutic_class || "—"}</td><td className="px-4 py-3">{row.fornas_status.replaceAll("_"," ")}</td><td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs">{row.review_status.replaceAll("_"," ")}</span></td><td className="px-4 py-3 text-right"><button onClick={()=>openReview(row)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:border-emerald-400 hover:text-emerald-700">Review</button></td></tr>)}</tbody></table></div> : <div className="p-12 text-center"><ClipboardList className="mx-auto text-slate-300" size={32}/><p className="mt-3 font-medium">Belum ada item staging</p><p className="mt-1 text-sm text-slate-500">Data akan tampil setelah file master obat diimpor ke catalog_staging.</p></div>}
         <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">Menampilkan {filtered.length} dari {rows.length} item · Fasilitas aktif dibatasi melalui RLS Supabase</div>
