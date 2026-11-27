@@ -10,12 +10,15 @@ type Tx = { id:string; transaction_date:string; transaction_type:string; quantit
 type Item = { id:string; item_name:string; item_code:string|null };
 type Batch = { id:string; batch_number:string; expiry_date:string|null };
 type Location = { id:string; name:string };
+type ReceiptDoc = { id:string; document_number:string; document_date:string; source_name:string|null; source_document:string; storage_path:string|null; status:string; created_at:string; verified_at:string|null; posted_at:string|null };
+type OpnameSession = { id:string; opname_number:string; opname_date:string; status:string; notes:string|null; created_at:string; posted_at:string|null };
+type AuditEvent = { id:string; table_name:string; record_id:string; action:string; actor_id:string|null; occurred_at:string; changed_columns:string[]|null };
 const db=createClient();
 const fmt=(n:number)=>n.toLocaleString("id-ID",{maximumFractionDigits:3});
 const dateFmt=(s:string)=>new Intl.DateTimeFormat("id-ID",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Jakarta"}).format(new Date(s));
 export default function AuditCenterPage(){
  const router=useRouter();
- const [busy,setBusy]=useState(true),[error,setError]=useState(""),[facility,setFacility]=useState(""),[role,setRole]=useState(""),[txs,setTxs]=useState<Tx[]>([]),[items,setItems]=useState<Item[]>([]),[batches,setBatches]=useState<Batch[]>([]),[locations,setLocations]=useState<Location[]>([]),[docs,setDocs]=useState<any[]>([]),[sessions,setSessions]=useState<any[]>([]),[auditEvents,setAuditEvents]=useState<any[]>([]),[query,setQuery]=useState(""),[from,setFrom]=useState(""),[to,setTo]=useState("");
+ const [busy,setBusy]=useState(true),[error,setError]=useState(""),[facility,setFacility]=useState(""),[role,setRole]=useState(""),[txs,setTxs]=useState<Tx[]>([]),[items,setItems]=useState<Item[]>([]),[batches,setBatches]=useState<Batch[]>([]),[locations,setLocations]=useState<Location[]>([]),[docs,setDocs]=useState<ReceiptDoc[]>([]),[sessions,setSessions]=useState<OpnameSession[]>([]),[auditEvents,setAuditEvents]=useState<AuditEvent[]>([]),[query,setQuery]=useState(""),[from,setFrom]=useState(""),[to,setTo]=useState("");
  const load=useCallback(async()=>{
   setBusy(true);setError("");
   try{
@@ -35,13 +38,13 @@ export default function AuditCenterPage(){
    ]);
    for(const x of [t,i,b,l,d,s,a]) if(x.error) throw x.error;
    setTxs(t.data||[]);setItems(i.data||[]);setBatches(b.data||[]);setLocations(l.data||[]);setDocs(d.data||[]);setSessions(s.data||[]);setAuditEvents(a.data||[]);
-  }catch(e:any){setError(e?.message||"Gagal memuat data audit.");}
+  }catch(e:unknown){setError(e instanceof Error?e.message:"Gagal memuat data audit.");}
   finally{setBusy(false);}
  },[router]);
- useEffect(()=>{void load()},[load]);
+ useEffect(()=>{const timer=window.setTimeout(()=>void load(),0);return()=>window.clearTimeout(timer)},[load]);
  const itemMap=useMemo(()=>new Map(items.map(x=>[x.id,x])),[items]),batchMap=useMemo(()=>new Map(batches.map(x=>[x.id,x])),[batches]),locMap=useMemo(()=>new Map(locations.map(x=>[x.id,x])),[locations]);
  const filtered=useMemo(()=>txs.filter(x=>{const d=x.transaction_date.slice(0,10);const q=query.toLowerCase();const name=itemMap.get(x.item_id)?.item_name||"";return (!from||d>=from)&&(!to||d<=to)&&(!q||name.toLowerCase().includes(q)||x.transaction_type.includes(q)||x.source_id.toLowerCase().includes(q));}),[txs,from,to,query,itemMap]);
- const postedDocs=docs.filter(x=>x.posted_at).length,missingDocs=docs.filter(x=>!x.storage_path).length,postedOpname=sessions.filter(x=>x.status==="posted").length,draftOpname=sessions.filter(x=>x.status==="draft").length;
+ const postedDocs=docs.filter(x=>x.posted_at).length,missingDocs=docs.filter(x=>!x.storage_path).length,draftOpname=sessions.filter(x=>x.status==="draft").length;
  const reverseTransaction=async(x:Tx)=>{if(!["admin","apoteker"].includes(role)||x.transaction_type==="reversal"||x.reversal_of_id)return;const reason=window.prompt("Alasan pembatalan/koreksi (minimal 10 karakter):");if(reason===null)return;if(reason.trim().length<10){window.alert("Alasan wajib minimal 10 karakter.");return;}const ok=window.confirm("Buat transaksi reversal untuk "+x.id+"? Transaksi asal tidak akan dihapus.");if(!ok)return;const {error:e}=await db.rpc("reverse_inventory_transaction",{p_transaction_id:x.id,p_reason:reason.trim()});if(e){window.alert("Reversal gagal: "+e.message);return;}window.alert("Reversal berhasil dicatat. Saldo akan diperbarui dari ledger.");await load();};
  const exportCsv=()=>{const rows=[["Tanggal","Jenis transaksi","Kode item","Nama item","Batch","ED","Lokasi","Jumlah (+/-)","Satuan","Sumber","ID sumber","ID transaksi asal","Alasan reversal","Catatan","ID transaksi"],...filtered.map(x=>[x.transaction_date,x.transaction_type,itemMap.get(x.item_id)?.item_code||"",itemMap.get(x.item_id)?.item_name||"",batchMap.get(x.batch_id)?.batch_number||"",batchMap.get(x.batch_id)?.expiry_date||"",locMap.get(x.location_id)?.name||"",String(x.quantity_delta),x.unit,x.source_type,x.source_id,x.reversal_of_id||"",x.reversal_reason||"",x.notes||"",x.id])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SENAPHARM_mutasi_persediaan_audit.csv";a.click();URL.revokeObjectURL(url);};
  return <main className="audit-page"><header className="audit-top"><button onClick={()=>router.push("/dashboard")}><ArrowLeft size={17}/> Dashboard</button><div><ThemeToggle/></div></header><section className="audit-wrap">
