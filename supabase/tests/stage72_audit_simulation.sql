@@ -17,6 +17,8 @@ declare
   v_item uuid := gen_random_uuid();
   v_receipt uuid := gen_random_uuid();
   v_line uuid := gen_random_uuid();
+  v_bad_receipt uuid := gen_random_uuid();
+  v_bad_line uuid := gen_random_uuid();
   v_batch uuid;
   v_issue uuid := gen_random_uuid();
   v_session uuid := gen_random_uuid();
@@ -43,6 +45,22 @@ begin
 
   update public.receipt_documents set status='submitted',submitted_at=now() where id=v_receipt;
   v_result := public.approve_and_post_receipt(v_receipt);
+  -- Negative test: incomplete physical verification must block receipt posting.
+  insert into public.receipt_documents(id,facility_id,location_id,document_number,document_date,source_name,source_document,status,created_by)
+  values(v_bad_receipt,v_fac,v_loc,'SIM72-BAD-'||substr(gen_random_uuid()::text,1,8),current_date,'PBF SIMULASI','SBBK','draft',v_user);
+  insert into public.receipt_lines(id,facility_id,receipt_id,line_number,item_id,document_item_name,document_batch_number,document_expiry_date,document_quantity,unit)
+  values(v_bad_line,v_fac,v_bad_receipt,1,v_item,'SIMULASI BARIS TIDAK LENGKAP','BATCH-BAD-SIM72',current_date+365,5,'tablet');
+  update public.receipt_documents set status='submitted',submitted_at=now() where id=v_bad_receipt;
+  begin
+    perform public.approve_and_post_receipt(v_bad_receipt);
+    raise exception 'FAIL incomplete receipt unexpectedly posted';
+  exception when others then
+    if sqlerrm like 'FAIL %' then raise; end if;
+  end;
+  if exists(select 1 from public.inventory_transactions where source_id=v_bad_receipt) then
+    raise exception 'FAIL incomplete receipt created ledger transaction';
+  end if;
+
   select id into v_batch from public.inventory_batches where facility_id=v_fac and item_id=v_item and batch_number='BATCH-SIM72';
   select coalesce(sum(current_quantity),0) into v_balance from public.v_stock_balances where facility_id=v_fac and location_id=v_loc and item_id=v_item and batch_id=v_batch;
   if v_balance <> 10 then raise exception 'FAIL receipt balance: expected 10, got %',v_balance; end if;
@@ -80,7 +98,7 @@ begin
   select count(*) into v_total_audit from public.audit_events where facility_id=v_fac and record_id in (v_receipt,v_line,v_issue,v_session,v_opline);
   if v_total_audit < 8 then raise exception 'FAIL total audit events: expected >=8, got %',v_total_audit; end if;
 
-  raise notice 'PASS Stage 7.2: receipt=10; issue=8; reversal=10; opname=9; variance=-1; receipt_audit=%; total_audit=%',
+  raise notice 'PASS Stage 7.2: valid receipt=10; incomplete receipt blocked; issue=8; reversal=10; opname=9; variance=-1; receipt_audit=%; total_audit=%',
     v_receipt_audit,v_total_audit;
 end $$;
 
