@@ -25,7 +25,9 @@ The script also checks that duplicate reversal is rejected, receipt header/detai
 
 ## Storage access validation
 - Storage objects RLS is enabled.
-- A transaction-scoped metadata test inserted one synthetic object path under the active facility and one under a different facility, switched to the authenticated role, and verified visible counts of 1 for the active facility and 0 for the other facility. The transaction was rolled back.
+- Reproducible test: `supabase/tests/stage72_storage_rls.sql`.
+- Executed the repository test file against the hosted project: `own_facility_object_visible=true`; `foreign_facility_object_hidden=true`.
+- The synthetic metadata rows were rolled back; no binary object was uploaded.
 - The bucket is private. Actual binary upload, signed URL creation/opening in a logged-in browser session remains a manual acceptance test.
 
 ## Explicit limitations / acceptance items
