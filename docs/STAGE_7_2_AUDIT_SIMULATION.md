@@ -15,7 +15,7 @@ Run `supabase/tests/stage72_audit_simulation.sql` only against an isolated test 
 | Post stock opname: physical 9 vs system 10 | 9 |
 | Reconciliation variance | -1 |
 
-The script also checks that duplicate reversal is rejected, receipt header/detail audit events exist, and end-to-end audit events are recorded.
+The script also checks that an incomplete receipt cannot be approved or create a ledger transaction, duplicate reversal is rejected, receipt header/detail audit events exist, and end-to-end audit events are recorded.
 
 ## Stage 7.2 execution record (2026-11-27)
 - Database simulation executed against the hosted SENAPHARM project inside a single transaction.
