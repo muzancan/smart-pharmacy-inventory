@@ -103,7 +103,7 @@ export default function CatalogImportPage() {
     }
     setFacility(profile.facility_id); setRole(profile.role);
     const payload = rows.map(r => ({ ...r, facility_id: profile.facility_id, review_status: "pending", reviewer_id: null, reviewed_at: null, linked_inventory_item_id: null }));
-    const { error: saveError } = await db.from("catalog_staging").upsert(payload, { onConflict: "facility_id,source_item_code" });
+    const { error: saveError } = await db.from("catalog_staging").upsert(payload, { onConflict: "facility_id,source_item_code", ignoreDuplicates: true });
     if (saveError) { setError("Impor belum berhasil: " + saveError.message); setBusy(false); return; }
     const { count, error: countError } = await db.from("catalog_staging").select("id", { count: "exact", head: true }).eq("facility_id", profile.facility_id);
     if (countError) setNotice(rows.length + " baris dikirim ke antrean review. Verifikasi jumlah melalui menu Review Master Obat.");
