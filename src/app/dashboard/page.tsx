@@ -21,7 +21,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 const groups = [
   { title: "MENU UTAMA", items: [["Dashboard", Home], ["Data Obat & BMHP", Package], ["Import Master dari Excel", FileText], ["Review Master Obat", ClipboardList], ["Stok Opname", ClipboardCheck], ["Penerimaan", ArrowDownToLine], ["Pengeluaran", ArrowUpFromLine]] },
-  { title: "MANAJEMEN", items: [["Kartu Stok", FileText], ["Mutasi Stok", ArrowLeftRight], ["Lokasi Penyimpanan", Warehouse], ["Laporan", TrendingUp], ["Pusat Audit & Pengawasan", ShieldCheck]] },
+  { title: "MANAJEMEN", items: [["Kartu Stok", FileText], ["Mutasi Stok", ArrowLeftRight], ["Lokasi Penyimpanan", Warehouse], ["Laporan", TrendingUp], ["Pusat Audit & Pengawasan", ShieldCheck], ["Rekonsiliasi & Bukti Audit", FileText]] },
   { title: "PENGATURAN", items: [["Pengguna & Akses", ShieldCheck], ["Pengaturan", Settings]] }
 ] as const;
 
@@ -85,6 +85,7 @@ export default function DashboardPage() {
     if (label === "Kartu Stok") { router.push("/stock-card"); return; }
     if (label === "Stok Opname") { router.push("/stock-opname"); return; }
     if (label === "Pusat Audit & Pengawasan") { router.push("/audit-center"); return; }
+    if (label === "Rekonsiliasi & Bukti Audit") { router.push("/audit-reconciliation"); return; }
     setActive(label);
     setMobile(false);
   }
