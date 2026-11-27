@@ -135,7 +135,7 @@ export default function CatalogReviewPage() {
       </section>
 
       {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
-      {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
+
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 md:flex-row">
           <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={17}/><input className={fieldClass+" pl-10"} placeholder="Cari nama obat, kode, bahan aktif..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
@@ -168,6 +168,19 @@ export default function CatalogReviewPage() {
           <button onClick={()=>void saveReview("needs_correction")} disabled={!canReview||saving} className="rounded-xl border border-amber-300 px-4 py-2.5 text-sm font-semibold text-amber-800 disabled:opacity-50">Perlu koreksi</button>
           <div className="flex gap-2"><button onClick={()=>setSelected(null)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm">Batal</button><button onClick={()=>void saveReview()} disabled={!canReview||saving} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{saving?"Menyimpan...":"Simpan review"}</button><button onClick={()=>void saveReview("approved")} disabled={!canReview||saving} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"><Check size={16}/> Setujui</button></div>
         </footer>
+      </section>
+    </div>}
+    {error && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-md" role="alertdialog" aria-modal="true" aria-labelledby="catalog-error-title" aria-describedby="catalog-error-description">
+      <section className="w-full max-w-md rounded-2xl border border-rose-100 bg-white p-6 shadow-2xl shadow-slate-950/30">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-700"><ShieldCheck size={20}/></div>
+          <div className="min-w-0 flex-1">
+            <h2 id="catalog-error-title" className="text-lg font-semibold text-slate-900">Terjadi kesalahan</h2>
+            <p id="catalog-error-description" className="mt-2 break-words text-sm leading-6 text-slate-600">{error}</p>
+          </div>
+          <button type="button" onClick={()=>setError("")} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup pesan kesalahan"><X size={19}/></button>
+        </div>
+        <div className="mt-6 flex justify-end"><button type="button" onClick={()=>setError("")} className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">Mengerti</button></div>
       </section>
     </div>}
   </main>;
