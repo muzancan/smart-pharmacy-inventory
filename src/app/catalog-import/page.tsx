@@ -48,8 +48,6 @@ export default function CatalogImportPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [facility, setFacility] = useState("");
-  const [role, setRole] = useState("");
 
   async function readFile(file?: File) {
     setError(""); setNotice(""); setRows([]);
@@ -101,7 +99,6 @@ export default function CatalogImportPage() {
     if (profileError || !profile?.active || !profile.facility_id || !["admin", "apoteker"].includes(profile.role)) {
       setError("Akun tidak memiliki akses impor master. Gunakan akun petugas berwenang."); setBusy(false); return;
     }
-    setFacility(profile.facility_id); setRole(profile.role);
     const payload = rows.map(r => ({ ...r, facility_id: profile.facility_id, review_status: "pending", reviewer_id: null, reviewed_at: null, linked_inventory_item_id: null }));
     const { error: saveError } = await db.from("catalog_staging").upsert(payload, { onConflict: "facility_id,source_item_code", ignoreDuplicates: true });
     if (saveError) { setError("Impor belum berhasil: " + saveError.message); setBusy(false); return; }
@@ -134,7 +131,7 @@ export default function CatalogImportPage() {
           <div className="rounded-xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Saldo stok</div><div className="text-lg font-bold">Tidak berubah</div></div>
           <div className="rounded-xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Perangkat</div><div className="text-lg font-bold">Web</div></div>
         </div>
-        {rows.length > 0 && <div className="mt-5 overflow-x-auto rounded-xl border"><table className="w-full text-left text-sm"><thead className="bg-slate-50"><tr><th className="p-3">Kode</th><th className="p-3">Nama dari Excel</th><th className="p-3">Kategori usulan</th><th className="p-3">Status</th></tr></thead><tbody>{rows.slice(0, 12).map((r, i) => <tr key={r.source_item_code} className="border-t"><td className="p-3 font-mono text-xs">{r.source_item_code}</td><td className="p-3">{r.raw_item_name}</td><td className="p-3">{r.proposed_inventory_category}</td><td className="p-3">Pending</td></tr>)}</tbody></table>{rows.length > 12 && <div className="p-3 text-center text-xs text-slate-500">Menampilkan 12 dari {rows.length} item.</div>}</div>}
+        {rows.length > 0 && <div className="mt-5 overflow-x-auto rounded-xl border"><table className="w-full text-left text-sm"><thead className="bg-slate-50"><tr><th className="p-3">Kode</th><th className="p-3">Nama dari Excel</th><th className="p-3">Kategori usulan</th><th className="p-3">Status</th></tr></thead><tbody>{rows.slice(0, 12).map((r) => <tr key={r.source_item_code} className="border-t"><td className="p-3 font-mono text-xs">{r.source_item_code}</td><td className="p-3">{r.raw_item_name}</td><td className="p-3">{r.proposed_inventory_category}</td><td className="p-3">Pending</td></tr>)}</tbody></table>{rows.length > 12 && <div className="p-3 text-center text-xs text-slate-500">Menampilkan 12 dari {rows.length} item.</div>}</div>}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><p className="max-w-xl text-xs text-slate-500"><ShieldCheck size={14} className="mr-1 inline"/> Impor hanya menyiapkan antrean verifikasi. Persetujuan master dilakukan petugas berwenang; saldo awal hanya berasal dari SO yang disahkan.</p><button disabled={!rows.length || busy} onClick={() => void importRows()} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? <><LoaderCircle className="animate-spin" size={16}/> Mengimpor...</> : <><Upload size={16}/> Import {rows.length} item ke staging</>}</button></div>
       </section>
     </div>
