@@ -46,10 +46,6 @@ begin
     raise exception 'Dokumen harus berstatus diajukan dan belum pernah diposting';
   end if;
 
-  if v_doc.created_by = v_uid then
-    raise exception 'Penerimaan harus disetujui oleh petugas lain (pemisahan pembuat dan penyetuju)';
-  end if;
-
   select * into v_location
   from public.stock_locations
   where id = v_doc.location_id
@@ -205,7 +201,7 @@ end;
 $function$;
 
 comment on function public.approve_and_post_receipt(uuid) is
-  'Approves and posts a submitted SBBK receipt atomically. Enforces independent approver, active facility/location/item, non-expired batches, and base-unit conversion.';
+  'Approves and posts a submitted SBBK receipt atomically. Allows active admin/pharmacist to approve own receipts; enforces facility/location/item, non-expired batches, and base-unit conversion.';
 
 revoke all on function public.approve_and_post_receipt(uuid) from public;
 revoke all on function public.approve_and_post_receipt(uuid) from anon;
