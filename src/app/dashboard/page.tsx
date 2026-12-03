@@ -11,7 +11,7 @@ import {
   Bell, CalendarDays, ChevronDown, ChevronRight, ClipboardCheck,
   FileText, Home, LogOut, Menu, Package, Settings, ShieldCheck,
   TrendingUp, Warehouse, Users, X, LockKeyhole,
-  Construction, PanelLeftClose, PanelLeftOpen
+  Construction, PanelLeftClose, PanelLeftOpen, ClipboardList
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import UsersAccessPanel from "./UsersAccessPanel";
@@ -20,8 +20,8 @@ import WordReveal from "@/components/WordReveal";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const groups = [
-  { title: "MENU UTAMA", items: [["Dashboard", Home], ["Data Obat & BMHP", Package], ["Stok Opname", ClipboardCheck], ["Penerimaan", ArrowDownToLine], ["Pengeluaran", ArrowUpFromLine]] },
-  { title: "MANAJEMEN", items: [["Kartu Stok", FileText], ["Mutasi Stok", ArrowLeftRight], ["Lokasi Penyimpanan", Warehouse], ["Laporan", TrendingUp]] },
+  { title: "MENU UTAMA", items: [["Dashboard", Home], ["Data Obat & BMHP", Package], ["Import Master dari Excel", FileText], ["Review Master Obat", ClipboardList], ["Stok Opname", ClipboardCheck], ["Penerimaan", ArrowDownToLine], ["Pengeluaran", ArrowUpFromLine]] },
+  { title: "MANAJEMEN", items: [["Kartu Stok", FileText], ["Mutasi Stok", ArrowLeftRight], ["Lokasi Penyimpanan", Warehouse], ["Laporan", TrendingUp], ["Pusat Audit & Pengawasan", ShieldCheck]] },
   { title: "PENGATURAN", items: [["Pengguna & Akses", ShieldCheck], ["Pengaturan", Settings]] }
 ] as const;
 
@@ -77,10 +77,14 @@ export default function DashboardPage() {
 
   function navigate(label: string) {
     if (label === "Data Obat & BMHP") { router.push("/inventory"); return; }
+    if (label === "Import Master dari Excel") { router.push("/catalog-import"); return; }
+    if (label === "Review Master Obat") { router.push("/catalog-review"); return; }
+    if (label === "Review Master Obat") { router.push("/catalog-review"); return; }
     if (label === "Penerimaan") { router.push("/receipts"); return; }
     if (label === "Pengeluaran") { router.push("/issues"); return; }
     if (label === "Kartu Stok") { router.push("/stock-card"); return; }
     if (label === "Stok Opname") { router.push("/stock-opname"); return; }
+    if (label === "Pusat Audit & Pengawasan") { router.push("/audit-center"); return; }
     setActive(label);
     setMobile(false);
   }

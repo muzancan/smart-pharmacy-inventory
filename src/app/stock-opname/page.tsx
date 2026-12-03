@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {useRouter} from "next/navigation";
-import {ArrowLeft,ClipboardCheck,RefreshCw,ShieldCheck,AlertTriangle,CheckCircle2,Plus,Printer,FileSpreadsheet,Warehouse,Search,LockKeyhole} from "lucide-react";
+import {ArrowLeft,ClipboardCheck,RefreshCw,ShieldCheck,AlertTriangle,CheckCircle2,Plus,Printer,FileSpreadsheet,Warehouse,Search,LockKeyhole,ScanLine} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import ThemeToggle from "@/components/ThemeToggle";
 import "./stock-opname.css";
@@ -10,6 +10,10 @@ type Item={id:string;item_name:string;item_code:string|null;base_unit:string;is_
 type Batch={id:string;item_id:string;batch_number:string;expiry_date:string|null};
 type Session={id:string;opname_number:string;opname_date:string;opname_type:string;status:string;notes:string|null;created_at:string;posted_at:string|null;location_id:string};
 type Line={id:string;session_id:string;item_id:string;batch_id:string;physical_quantity:number|string;system_quantity:number|string;unit:string;line_notes:string|null;counted_at:string|null;system_snapshot_at:string|null;inventory_items:Item|Item[]|null;inventory_batches:Batch|Batch[]|null};
+type ScannerCamera={id:string;label:string};
+type ScannerInstance={start:(cameraId:string,config:{fps:number;qrbox:{width:number;height:number}},onScan:(decoded:string)=>void,onError:()=>void)=>Promise<void>;stop:()=>Promise<void>;clear:()=>void};
+type ScannerConstructor={new(elementId:string,config:{verbose:boolean}):ScannerInstance;getCameras:()=>Promise<ScannerCamera[]>};
+type ScannerWindow=Window&{Html5Qrcode?:ScannerConstructor;__soBarcodeScanner?:ScannerInstance|null};
 const db=createClient(),num=(v:number|string)=>Number(v||0),fmt=(v:number)=>v.toLocaleString("id-ID",{maximumFractionDigits:3}),today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const one=<T,>(v:T|T[]|null):T|null=>Array.isArray(v)?v[0]||null:v;
 export default function StockOpnamePage(){
@@ -17,7 +21,7 @@ export default function StockOpnamePage(){
  const[locations,setLocations]=useState<Location[]>([]),[items,setItems]=useState<Item[]>([]),[batches,setBatches]=useState<Batch[]>([]);
  const[sessions,setSessions]=useState<Session[]>([]),[selected,setSelected]=useState<Session|null>(null),[lines,setLines]=useState<Line[]>([]);
  const[location,setLocation]=useState(""),[opnameDate,setOpnameDate]=useState(today),[opnameType,setOpnameType]=useState("berkala"),[notes,setNotes]=useState("");
- const[query,setQuery]=useState(""),[filter,setFilter]=useState("semua");
+ const[query,setQuery]=useState(""),[filter,setFilter]=useState("semua"),[barcodeInput,setBarcodeInput]=useState(""),[scanNotice,setScanNotice]=useState(""),[cameraOpen,setCameraOpen]=useState(false);
  const[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const canCount=["admin","apoteker","petugas_gudang"].includes(role),canPost=["admin","apoteker"].includes(role);
  const bootstrap=useCallback(async()=>{
@@ -41,6 +45,34 @@ export default function StockOpnamePage(){
   if(e)setError(e.message);else setLines((data||[]) as unknown as Line[]);
  },[]);
  async function openSession(s:Session){setSelected(s);setError("");await loadLines(s.id);}
+ async function resolveBarcode(value:string){
+  const code=value.trim();if(!code)return;setError("");setScanNotice("");
+  const{data:found,error:e}=await db.from("item_barcodes").select("item_id").eq("facility_id",facility).eq("barcode_value",code).limit(1).maybeSingle();
+  if(e){setError("Pencarian barcode gagal: "+e.message);return;}
+  if(!found){setError("Barcode "+code+" belum terdaftar pada master. Periksa atau daftarkan barcode terlebih dahulu.");return;}
+  const item=items.find(x=>x.id===found.item_id);
+  if(!item){setError("Produk ditemukan pada master barcode, tetapi tidak ada pada daftar item aktif.");return;}
+  setQuery(item.item_code||item.item_name);setFilter("semua");setScanNotice("Produk ditemukan: "+item.item_name+". Pilih batch yang sesuai, lalu masukkan jumlah fisik.");setBarcodeInput("");
+ }
+ async function openCameraScanner(){
+  setError("");setScanNotice("");
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setError("Kamera memerlukan HTTPS dan izin kamera browser.");return;}
+  setCameraOpen(true);
+  try{
+   await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+   const w=window as ScannerWindow;
+   if(!w.Html5Qrcode)await new Promise<void>((resolve,reject)=>{const s=document.createElement("script");s.src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";s.onload=()=>resolve();s.onerror=()=>reject(new Error("Pustaka pemindai gagal dimuat."));document.head.appendChild(s);});
+   const Scanner=w.Html5Qrcode;if(!Scanner)throw new Error("Pustaka pemindai belum siap.");
+   const cameras=await Scanner.getCameras();if(!cameras.length)throw new Error("Kamera tidak ditemukan.");
+   const camera=cameras.find(x=>/back|rear|environment|belakang/i.test(x.label))||cameras[0];
+   const scanner=new Scanner("so-barcode-reader",{verbose:false});
+   w.__soBarcodeScanner=scanner;
+   await scanner.start(camera.id,{fps:15,qrbox:{width:260,height:100}},async(decoded:string)=>{
+    await resolveBarcode(decoded);try{await scanner.stop();scanner.clear();}catch{}w.__soBarcodeScanner=null;setCameraOpen(false);
+   },()=>{});
+  }catch(e){setCameraOpen(false);setError(e instanceof Error?e.message:"Kamera tidak dapat digunakan.");}
+ }
+ async function closeCameraScanner(){const w=window as ScannerWindow,scanner=w.__soBarcodeScanner;if(scanner){try{await scanner.stop();}catch{}try{scanner.clear();}catch{}w.__soBarcodeScanner=null;}setCameraOpen(false);}
  async function createSession(e:React.FormEvent){
   e.preventDefault();if(!facility||!location||!canCount)return;setSaving(true);setError("");setNotice("");
   const{data:current,error:balanceError}=await db.from("v_stock_balances").select("item_id,batch_id,location_id,current_quantity,unit").eq("facility_id",facility).eq("location_id",location);
@@ -102,12 +134,14 @@ export default function StockOpnamePage(){
    <div className="so-print-heading"><div className="so-print-brand">SENAPHARM · UPTD PUSKESMAS SENAYANG</div><h2>BERITA ACARA STOCK OPNAME</h2><p>Rekonsiliasi persediaan obat dan bahan medis habis pakai</p></div>
    <div className="so-detail-head"><div><small>03 / REKONSILIASI & HASIL HITUNG</small><h2>{selected.opname_number}</h2><p>{activeLocation?.name||"Lokasi"} · {selected.opname_date} · {selected.opname_type}</p></div><div className="so-actions"><span className={"so-status "+selected.status}>{statusLabel(selected.status)}</span><button className="so-btn" onClick={exportCsv}><FileSpreadsheet size={14}/> Ekspor CSV</button><button className="so-btn" onClick={()=>window.print()}><Printer size={14}/> Cetak / PDF</button></div></div>
    <div className="so-stats"><article><span>Total batch opname</span><b>{lines.length}</b></article><article><span>Batch dihitung</span><b>{totals.counted}/{lines.length}</b></article><article><span>Batch stok kurang</span><b className="negative">{totals.shortages}</b></article><article><span>Batch stok lebih</span><b className="positive">{totals.surpluses}</b></article></div>
-   <div className="so-toolbar"><label><Search size={14}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari nama obat, kode, batch..."/></label><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="semua">Semua batch</option><option value="selisih">Ada selisih</option><option value="belum">Belum dihitung</option><option value="sudah">Sudah dihitung</option></select><button className="so-btn" onClick={()=>void refreshSnapshot()} disabled={saving||selected.status!=="draft"}><RefreshCw size={14}/> Perbarui snapshot</button></div>
+   <div className="so-toolbar"><label><ScanLine size={14}/><input value={barcodeInput} onChange={e=>setBarcodeInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();void resolveBarcode(barcodeInput);}}} placeholder="Scan barcode USB lalu Enter"/></label><button className="so-btn" onClick={()=>void openCameraScanner()}><ScanLine size={14}/> Kamera HP</button><label><Search size={14}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari nama obat, kode, batch..."/></label><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="semua">Semua batch</option><option value="selisih">Ada selisih</option><option value="belum">Belum dihitung</option><option value="sudah">Sudah dihitung</option></select><button className="so-btn" onClick={()=>void refreshSnapshot()} disabled={saving||selected.status!=="draft"}><RefreshCw size={14}/> Perbarui snapshot</button></div>
+   {scanNotice&&<div className="so-posted"><CheckCircle2/> {scanNotice}</div>}
    <div className="so-table-wrap"><table><thead><tr><th>No.</th><th>Obat / BMHP & batch</th><th>ED</th><th>Saldo sistem</th><th>Fisik hasil hitung</th><th>Selisih</th><th>Catatan</th><th>Status</th></tr></thead><tbody>{visible.map((x,i)=>{const it=one(x.inventory_items),b=one(x.inventory_batches),d=x.counted_at?num(x.physical_quantity)-num(x.system_quantity):null;return <tr key={x.id}><td>{i+1}</td><td><b>{it?.item_name||"Item tidak ditemukan"}</b><small>{it?.item_code||"Tanpa kode"} · Batch {b?.batch_number||"—"}</small></td><td>{b?.expiry_date||"—"}</td><td className="numeric">{fmt(num(x.system_quantity))} {x.unit}</td><td>{selected.status==="draft"&&canCount?<input className="so-qty" type="number" min="0" step="0.001" value={x.counted_at?String(x.physical_quantity):""} placeholder="Masukkan fisik" onChange={e=>{const v=e.target.value;if(v==="")return;const n=Number(v);if(Number.isFinite(n)&&n>=0)void updateLine(x,{physical_quantity:n});}}/>:<b>{x.counted_at?fmt(num(x.physical_quantity)):"Belum dihitung"}</b>}</td><td className={"numeric "+(d===null?"":d<0?"negative":d>0?"positive":"")}>{d===null?"—":(d>0?"+":"")+fmt(d)}</td><td>{selected.status==="draft"&&canCount?<input className="so-note" defaultValue={x.line_notes||""} placeholder="Alasan selisih..." onBlur={e=>{if(e.target.value!==(x.line_notes||""))void updateLine(x,{line_notes:e.target.value});}}/>:x.line_notes||"—"}</td><td><span className={x.counted_at?"so-counted":"so-uncounted"}>{x.counted_at?"Dihitung":"Belum"}</span></td></tr>})}{!visible.length&&<tr><td colSpan={8} className="so-empty">Tidak ada batch pada filter ini.</td></tr>}</tbody></table></div>
    <div className="so-bottom"><span><ShieldCheck size={14}/> Snapshot saldo dibandingkan ulang saat posting. Jika ada transaksi baru setelah snapshot, posting ditolak agar selisih tidak salah.</span><div>{selected.status==="draft"&&canPost&&<><button className="so-btn danger" onClick={()=>void cancelSession()} disabled={saving}>Batalkan sesi</button><button className="so-btn primary" onClick={()=>void postSession()} disabled={saving||!lines.length||totals.counted!==lines.length}>{saving?"Memproses...":<><LockKeyhole size={14}/> Sahkan & posting</>}</button></>}</div></div>
    {selected.status==="posted"&&<div className="so-posted"><CheckCircle2/> Sudah diposting ke kartu stok pada {selected.posted_at?new Date(selected.posted_at).toLocaleString("id-ID"):"—"}. Sesi terkunci dan tidak dapat diedit.</div>}
    <div className="so-signatures"><div>Petugas Penghitung<br/><br/><br/>(....................................)</div><div>Mengetahui / Mengesahkan<br/><br/><br/>(....................................)</div></div>
   </section>}
+  {cameraOpen&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"><div className="w-full max-w-lg rounded-2xl bg-white p-4 text-slate-900"><div className="mb-3 flex items-center justify-between"><b>Scan barcode produk</b><button className="so-btn" onClick={()=>void closeCameraScanner()}>Tutup</button></div><div id="so-barcode-reader" className="min-h-64 overflow-hidden rounded-xl bg-slate-100"/></div></div>}
   <section className="so-audit-note"><b>Kontrol integritas:</b> hasil hitung disimpan terpisah dari ledger. Posting hanya dapat dilakukan administrator/apoteker, membuat transaksi penyesuaian untuk selisih nonnol, dan mengunci sesi. Transaksi lama tidak dihapus. Penyesuaian tetap mengikuti SOP Puskesmas dan ketentuan daerah.</section>
   <footer className="so-footer">SENAPHARM · UPTD PUSKESMAS SENAYANG <span>Stock Reconciliation · Immutable ledger posting</span></footer>
  </main>;
