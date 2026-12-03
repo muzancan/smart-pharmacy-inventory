@@ -206,3 +206,7 @@ $function$;
 
 comment on function public.approve_and_post_receipt(uuid) is
   'Approves and posts a submitted SBBK receipt atomically. Enforces independent approver, active facility/location/item, non-expired batches, and base-unit conversion.';
+
+revoke all on function public.approve_and_post_receipt(uuid) from public;
+revoke all on function public.approve_and_post_receipt(uuid) from anon;
+grant execute on function public.approve_and_post_receipt(uuid) to authenticated;
