@@ -11,7 +11,7 @@ import {
   Bell, CalendarDays, ChevronDown, ChevronRight, ClipboardCheck, CalendarClock,
   FileText, Home, LogOut, Menu, Package, Settings, ShieldCheck,
   TrendingUp, Warehouse, Users, X, LockKeyhole,
-  Construction, PanelLeftClose, PanelLeftOpen, ClipboardList
+  Construction, PanelLeftClose, PanelLeftOpen
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import UsersAccessPanel from "./UsersAccessPanel";
@@ -20,7 +20,7 @@ import WordReveal from "@/components/WordReveal";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const groups = [
-  { title: "MENU UTAMA", items: [["Dashboard", Home], ["Data Obat & BMHP", Package], ["Import Master dari Excel", FileText], ["Review Master Obat", ClipboardList], ["Stok Opname", ClipboardCheck], ["Penerimaan", ArrowDownToLine], ["Pengeluaran", ArrowUpFromLine], ["Manajemen Batch", CalendarClock]] },
+  { title: "MENU UTAMA", items: [["Dashboard", Home], ["Data Obat & BMHP", Package], ["Stok Opname", ClipboardCheck], ["Penerimaan", ArrowDownToLine], ["Pengeluaran", ArrowUpFromLine], ["Manajemen Batch", CalendarClock]] },
   { title: "MANAJEMEN", items: [["Kartu Stok", FileText], ["Mutasi Stok", ArrowLeftRight], ["Lokasi Penyimpanan", Warehouse], ["Laporan", TrendingUp], ["Pusat Audit & Pengawasan", ShieldCheck], ["Rekonsiliasi & Bukti Audit", FileText]] },
   { title: "PENGATURAN", items: [["Pengguna & Akses", ShieldCheck], ["Pengaturan", Settings]] }
 ] as const;
@@ -77,9 +77,6 @@ export default function DashboardPage() {
 
   function navigate(label: string) {
     if (label === "Data Obat & BMHP") { router.push("/inventory"); return; }
-    if (label === "Import Master dari Excel") { router.push("/catalog-import"); return; }
-    if (label === "Review Master Obat") { router.push("/catalog-review"); return; }
-    if (label === "Review Master Obat") { router.push("/catalog-review"); return; }
     if (label === "Penerimaan") { router.push("/receipts"); return; }
     if (label === "Pengeluaran") { router.push("/issues"); return; }
     if (label === "Manajemen Batch") { router.push("/batches"); return; }
