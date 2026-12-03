@@ -216,3 +216,17 @@
 .inv-barcode-card button{border:0;background:transparent;color:#07866c;font-size:10px;font-weight:800;padding:3px 0;cursor:pointer}
 @media(max-width:760px){.inv-barcode-card{width:100%}.inv-barcode-preview{width:min(220px,100%)}}
 .inv-barcode-actions{display:flex;gap:12px;flex-wrap:wrap}.inv-barcode-actions button{border:0;background:transparent;color:#07866c;font-size:10px;font-weight:800;padding:3px 0;cursor:pointer}.inv-barcode-actions button+button{padding-left:12px;border-left:1px solid #dbe9e1}
+
+/* Inventory master: compact rows and bounded page length */
+.inv-panel td{padding-block:12px}
+.inv-panel th{padding-block:12px}
+.inv-panel td small{line-height:1.35}
+.inv-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px!important;border-top:1px solid #edf2ef;color:#82948b;font-size:11px}
+.inv-pagination>span b{color:#29483b;font-weight:800}
+.inv-pagination-controls{display:flex;align-items:center;gap:9px}
+.inv-pagination-controls label{display:flex;align-items:center;gap:6px;font-size:10px;color:#82948b}
+.inv-pagination-controls select{height:30px;border:1px solid #e1eae5;border-radius:7px;background:#fff;color:#456458;padding:0 7px;font-size:10px}
+.inv-pagination-controls button{width:30px;height:30px;border:1px solid #dfeae4;border-radius:7px;background:#fff;color:#087e68;font-size:20px;line-height:1;cursor:pointer}
+.inv-pagination-controls button:disabled{opacity:.35;cursor:not-allowed}
+.inv-pagination-controls strong{min-width:42px;text-align:center;color:#345447;font-size:11px;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.inv-pagination{align-items:flex-start;flex-direction:column;padding:12px!important}.inv-pagination-controls{width:100%;justify-content:flex-end}}
