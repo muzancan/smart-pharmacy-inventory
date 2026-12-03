@@ -8,6 +8,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 type Location={id:string;name:string};
 type Item={id:string;item_name:string;item_code:string|null;dosage_form:string|null;strength:string|null;base_unit:string;item_barcodes?:{barcode_value:string}[]};
+function normalizeRole(value:unknown){const normalized=String(value??"").trim().toLowerCase();return normalized==="administrator"?"admin":normalized;}
 type Receipt={id:string;document_number:string;document_date:string;source_name:string|null;status:string;created_at:string;ocr_payload?:{text?:string;page_count?:number;rows?:Array<{line_number:number;name:string;batch:string;form:string;expiry:string;quantity:string;unit:string;unit_price:string;total_price:string;funding:string;raw:string}>};receipt_lines?:{id:string}[]};
 type VisionRow={line_number:number;raw:string;name:string;batch:string;expiry:string;quantity:string;unit:string;item_id:string|null;form:string;unit_price:string;total_price:string;funding:string;verified:boolean;editing?:boolean;review_flags?:string[]};
 type Line={id:string;line_number:number;document_item_name:string;document_batch_number:string|null;document_expiry_date:string|null;document_quantity:number;physical_quantity:number|null;unit:string;item_id:string|null;physical_batch_number:string|null;physical_expiry_date:string|null;physical_item_confirmed:boolean;physical_quantity_confirmed:boolean;verification_note:string|null};
@@ -67,7 +68,7 @@ export default function ReceiptsPage(){
   const {data:{user}}=await db.auth.getUser();if(!user){router.replace("/");return;}setUserId(user.id);
   const {data:p,error:pe}=await db.from("profiles").select("facility_id,role,active").eq("id",user.id).single();
   if(pe||!p?.active){setError("Profil aktif tidak ditemukan. Hubungi administrator.");setLoading(false);return;}
-  setFacility(p.facility_id);setRole(p.role);
+  setFacility(p.facility_id);setRole(normalizeRole(p.role));
   const [lr,ir,rr]=await Promise.all([
    db.from("stock_locations").select("id,name").eq("facility_id",p.facility_id).eq("is_active",true).order("name"),
    db.from("inventory_items").select("id,item_name,item_code,dosage_form,strength,base_unit,item_barcodes(barcode_value)").eq("facility_id",p.facility_id).eq("is_active",true).order("item_name"),

@@ -191,7 +191,8 @@ export async function POST(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "Sesi login tidak valid." }, { status: 401 });
 
     const { data: profile } = await supabase.from("profiles").select("role,active").eq("id", user.id).single();
-    if (!profile?.active || !["admin", "apoteker", "petugas_gudang"].includes(profile.role)) {
+    const normalizedRole = String(profile?.role ?? "").trim().toLowerCase();
+    if (!profile?.active || !["admin", "administrator", "apoteker", "petugas_gudang"].includes(normalizedRole)) {
       return NextResponse.json({ error: "Akses analisis SBBK tidak diizinkan." }, { status: 403 });
     }
 
