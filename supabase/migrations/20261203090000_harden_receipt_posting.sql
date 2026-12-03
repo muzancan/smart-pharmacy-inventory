@@ -2,7 +2,7 @@
 -- Inventory ledger quantities are always stored in each item's base unit.
 -- Approval and posting remain one atomic PostgreSQL transaction.
 
-create or replace function private.approve_and_post_receipt(p_receipt_id uuid)
+create or replace function public.approve_and_post_receipt(p_receipt_id uuid)
 returns jsonb
 language plpgsql
 security definer
@@ -204,5 +204,5 @@ begin
 end;
 $function$;
 
-comment on function private.approve_and_post_receipt(uuid) is
+comment on function public.approve_and_post_receipt(uuid) is
   'Approves and posts a submitted SBBK receipt atomically. Enforces independent approver, active facility/location/item, non-expired batches, and base-unit conversion.';
