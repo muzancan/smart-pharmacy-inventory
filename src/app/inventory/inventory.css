@@ -116,3 +116,96 @@
 #senapharm-barcode-reader video{width:100%!important;max-height:320px!important;object-fit:cover!important}
 #senapharm-barcode-reader__dashboard_section_csr button{border:0;border-radius:7px;padding:7px 10px;background:#e7f5ee;color:#087e68;font-size:10px}
 @media(max-width:680px){.inv-scanner-toolbar{align-items:stretch;flex-direction:column}.inv-scanner-toolbar select{width:100%}}
+
+
+/* Desktop-first responsive scale: use the available viewport instead of a narrow centered canvas. */
+.inv-page{width:100%;min-height:100vh}
+.inv-top{height:72px;padding-inline:clamp(22px,4.5vw,76px)}
+.inv-top button,.inv-top span{font-size:13px;gap:10px}
+.inv-wrap{width:min(94vw,1600px);max-width:1600px;margin-inline:auto;padding:clamp(30px,3vw,52px) clamp(18px,2.5vw,42px) 64px}
+.inv-head{margin-bottom:28px;gap:24px}
+.inv-head small,.inv-modal header small{font-size:11px;letter-spacing:1.5px}
+.inv-head h1{font-size:clamp(32px,2.35vw,42px);line-height:1.12;margin:10px 0 8px}
+.inv-head p{font-size:14px;line-height:1.55}
+.inv-primary{min-height:46px;padding:12px 19px;font-size:13px;border-radius:10px;gap:9px}
+.inv-secondary{min-height:44px;padding:11px 15px;font-size:12px;border-radius:10px;gap:9px}
+.inv-head-actions{gap:10px}
+.inv-stats{gap:16px;margin-bottom:20px}
+.inv-stats div{padding:19px 22px;border-radius:13px;font-size:13px}
+.inv-stats b{font-size:30px;margin-top:8px}
+.inv-panel{border-radius:15px}
+.inv-tools{padding:18px;gap:12px}
+.inv-tools label{padding-inline:14px;gap:10px}
+.inv-tools input{height:48px;font-size:14px}
+.inv-tools select,.inv-form-grid input,.inv-form-grid select{height:46px;padding-inline:13px;font-size:13px;border-radius:9px}
+.inv-tools select{min-width:170px}
+.inv-panel th{font-size:11px;padding:16px 18px}
+.inv-panel td{padding:18px;font-size:13px}
+.inv-panel td b{font-size:14px}
+.inv-panel td small{font-size:11px;margin-top:5px}
+.inv-panel em{font-size:11px;padding:6px 9px}
+.inv-link{font-size:12px;margin-right:12px}
+.inv-panel>footer{padding:14px 18px;font-size:11px}
+.inv-note{margin-top:18px;padding:15px 18px;font-size:12px;border-radius:11px}
+.inv-notice,.inv-error{font-size:12px;padding:12px 14px}
+.inv-empty{min-height:280px;font-size:13px}
+.inv-empty b{font-size:16px}
+.inv-empty span{font-size:12px}
+.inv-modal{width:min(820px,100%);border-radius:18px}
+.inv-modal>header{padding:23px 28px}
+.inv-modal h2{font-size:22px}
+.inv-modal form{padding:26px 28px}
+.inv-form-grid{gap:17px}
+.inv-form-grid label{font-size:12px;gap:8px}
+.inv-hint{font-size:12px;padding:13px;margin:18px 0}
+.inv-modal form footer>button:first-child,.inv-import-body footer>button:first-child{padding:11px 17px;font-size:13px}
+.inv-import-body{padding:22px 28px}
+.inv-import-body>p{font-size:13px}
+.inv-import-summary span{font-size:11px;padding:12px}
+.inv-import-summary b{font-size:21px}
+.inv-import-table th,.inv-import-table td{font-size:12px;padding:11px}
+.inv-import-body>small{font-size:11px}
+.inv-import-body footer{gap:11px}
+@media(min-width:1500px){
+ .inv-wrap{width:min(92vw,1720px);max-width:1720px}
+ .inv-stats{gap:18px}
+ .inv-panel td{padding-block:20px}
+}
+@media(max-width:1100px){
+ .inv-wrap{width:100%;padding:28px 22px 52px}
+ .inv-head{align-items:flex-start;flex-direction:column}
+ .inv-head-actions{justify-content:flex-start;width:100%}
+}
+@media(max-width:760px){
+ .inv-top{height:auto;min-height:62px;padding:10px 14px}
+ .inv-top button,.inv-top span{font-size:11px}
+ .inv-wrap{width:100%;padding:24px 14px max(48px,env(safe-area-inset-bottom))}
+ .inv-head{gap:14px;margin-bottom:18px}
+ .inv-head h1{font-size:clamp(27px,7vw,34px)}
+ .inv-head p{font-size:13px}
+ .inv-head-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .inv-head-actions>*{min-width:0;width:100%;justify-content:center}
+ .inv-head-actions .inv-primary{grid-column:1/-1}
+ .inv-secondary,.inv-primary{min-height:44px;font-size:11px;padding:10px 9px}
+ .inv-stats{gap:9px;margin-bottom:14px}
+ .inv-stats div{padding:13px 14px;font-size:11px}
+ .inv-stats b{font-size:24px}
+ .inv-tools{padding:12px;gap:9px}
+ .inv-tools input{height:42px;font-size:13px}
+ .inv-tools select{height:42px;font-size:12px}
+ .inv-panel th{font-size:10px;padding:12px}
+ .inv-panel td{font-size:11px;padding:13px 12px}
+ .inv-panel td b{font-size:12px}
+ .inv-panel td small{font-size:10px}
+ .inv-panel>footer{font-size:10px}
+ .inv-note{align-items:flex-start;font-size:11px;line-height:1.5;padding:12px}
+ .inv-modal{max-height:94dvh}
+ .inv-modal>header{padding:16px}
+ .inv-modal form{padding:16px}
+ .inv-form-grid{grid-template-columns:1fr;gap:12px}
+ .inv-form-grid label{font-size:11px}
+ .inv-import-body{padding:14px}
+ .inv-import-body>p{font-size:11px}
+ .inv-import-body footer{flex-direction:column-reverse}
+ .inv-import-body footer button{width:100%}
+}
