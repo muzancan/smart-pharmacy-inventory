@@ -209,3 +209,10 @@
  .inv-import-body footer{flex-direction:column-reverse}
  .inv-import-body footer button{width:100%}
 }
+
+.inv-barcode-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:9px;padding:10px 12px;border:1px solid #dfece5;border-radius:9px;background:#f8fcf9}
+.inv-barcode-preview{display:block;width:190px;max-width:100%;height:auto;background:#fff;border:1px solid #eef2ef;border-radius:4px}
+.inv-barcode-card small,.inv-barcode-help{font-size:9px!important;color:#7b9086!important;font-weight:500!important;line-height:1.5}
+.inv-barcode-card button{border:0;background:transparent;color:#07866c;font-size:10px;font-weight:800;padding:3px 0;cursor:pointer}
+@media(max-width:760px){.inv-barcode-card{width:100%}.inv-barcode-preview{width:min(220px,100%)}}
+.inv-barcode-actions{display:flex;gap:12px;flex-wrap:wrap}.inv-barcode-actions button{border:0;background:transparent;color:#07866c;font-size:10px;font-weight:800;padding:3px 0;cursor:pointer}.inv-barcode-actions button+button{padding-left:12px;border-left:1px solid #dbe9e1}
