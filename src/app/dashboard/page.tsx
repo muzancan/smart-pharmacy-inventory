@@ -17,7 +17,8 @@ import { createClient } from "@/lib/supabase/client";
 import UsersAccessPanel from "./UsersAccessPanel";
 import DashboardLiveData from "./DashboardLiveData";
 import WordReveal from "@/components/WordReveal";
-import ThemeToggle from "@/components/ThemeToggle";
+import GlobalTopNav from "./GlobalTopNav";
+import "./navigation.css";
 
 const groups = [
   { title: "MENU UTAMA", items: [["Dashboard", Home], ["Data Obat & BMHP", Package], ["Stok Opname", ClipboardCheck], ["Penerimaan", ArrowDownToLine], ["Pengeluaran", ArrowUpFromLine]] },
@@ -92,43 +93,8 @@ export default function DashboardPage() {
 
   return (
     <div className={collapsed ? "app-shell sidebar-collapsed" : "app-shell"}>
-      <aside className={mobile ? "sidebar mobile-open" : "sidebar"}>
-        <div className="sidebar-brand">
-          <div className="brand-mark"><Package /></div>
-          <div><b>SMART PHARMACY</b><small>INVENTORY SYSTEM</small></div>
-          <button className="collapse-toggle" onClick={() => setCollapsed(v => !v)} aria-label={collapsed ? "Tampilkan navigasi" : "Sembunyikan navigasi"} title={collapsed ? "Tampilkan navigasi" : "Sembunyikan navigasi"}>{collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</button><button className="close-menu" onClick={() => setMobile(false)} aria-label="Tutup menu"><X /></button>
-        </div>
-        <button className="facility-switch" onClick={() => setFacilityOpen(v => !v)} aria-expanded={facilityOpen}><div className="facility-icon">PS</div><div><b>UPTD Puskesmas</b><small>Senayang - Lingga</small></div><motion.span animate={{ rotate: facilityOpen ? 180 : 0 }} transition={{ duration: .22 }}><ChevronDown /></motion.span></button>{facilityOpen && <motion.div className="facility-popover" initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }}><b>UPTD Puskesmas Senayang</b><span>Kabupaten Lingga, Kepulauan Riau</span><small>Kode fasilitas: PKM-SENAYANG</small></motion.div>}
-        <nav onWheel={(event) => { event.stopPropagation(); const el = event.currentTarget; const atTop = el.scrollTop <= 0; const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1; if (el.scrollHeight <= el.clientHeight || (event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom)) event.preventDefault(); }}>
-          {groups.map(group => <div className="nav-group" key={group.title}>
-            <div className="nav-caption">{group.title}</div>
-            {group.items.map(([label, Icon]) => <motion.button
-              key={label}
-              whileHover={{ x: 4, scale: 1.015 }}
-              whileTap={{ scale: 0.975 }}
-              transition={{ type: "spring", stiffness: 420, damping: 27 }}
-              onClick={() => navigate(label)}
-              className={active === label ? "nav-item active" : "nav-item"}
-            >
-              {active === label && <motion.span layoutId="senapharm-nav-active" className="nav-active-indicator" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-              <motion.span className="nav-icon-wrap" animate={active === label ? { scale: 1.08 } : { scale: 1 }}><Icon /></motion.span>
-              <span className="nav-label">{label}</span>
-              {label === "Stok Opname" && <small className="nav-new">PENTING</small>}
-            </motion.button>)}
-          </div>)}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="help-card"><ShieldCheck /><b>Butuh bantuan?</b><p>Hubungi administrator sistem untuk bantuan akses.</p><button onClick={() => navigate("Pengaturan")}>Pusat Bantuan <ChevronRight /></button></div>
-          <div className="profile-row"><div className="avatar">AD</div><div className="profile-info"><b>{user?.email?.split("@")[0] || "Administrator"}</b><small>Administrator</small></div><button onClick={logout} title="Keluar"><LogOut /></button></div>
-        </div>
-      </aside>
-
       <main className="main-area">
-        <header className="topbar">
-          <button className="menu-toggle" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setMobile(v => !v); else setCollapsed(v => !v); }} aria-label="Tampilkan atau sembunyikan navigasi" title="Tampilkan / sembunyikan navigasi"><Menu /></button>
-          <div className="crumb">Ruang Kerja <ChevronRight /><b>{active}</b></div>
-          <div className="top-actions"><ThemeToggle /><div className="system-status"><i /> Sistem aktif</div><button className="top-icon" aria-label="Notifikasi"><Bell /><i /></button><div className="top-avatar">AD</div></div>
-        </header>
+        <GlobalTopNav email={user?.email || "Pengguna"} active={active} onNavigate={navigate} onLogout={logout} />
 
         {active === "Dashboard" ? (
           <div className="page-content">
