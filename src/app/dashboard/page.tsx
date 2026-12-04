@@ -18,6 +18,7 @@ import UsersAccessPanel from "./UsersAccessPanel";
 import DashboardLiveData from "./DashboardLiveData";
 import WordReveal from "@/components/WordReveal";
 import GlobalTopNav from "./GlobalTopNav";
+import "./navigation.css";
 
 const groups = [
   { title: "MENU UTAMA", items: [["Dashboard", Home], ["Data Obat & BMHP", Package], ["Stok Opname", ClipboardCheck], ["Penerimaan", ArrowDownToLine], ["Pengeluaran", ArrowUpFromLine]] },
