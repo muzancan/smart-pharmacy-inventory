@@ -1148,3 +1148,310 @@ html[data-theme="dark"] .issued-credential-password strong{background:#0d1712;bo
 html[data-theme="dark"] .user-delete{background:#321d1c;border-color:#75413d;color:#ffaaa3}
 html[data-theme="dark"] .user-delete:hover:not(:disabled){background:#482522;border-color:#a65a52}
 @media(max-width:720px){.user-row-actions{min-width:112px;flex-direction:column;align-items:stretch}.user-row-actions .user-save,.user-row-actions .user-delete{width:100%}}
+
+/* --------------------------------------------------------------------------
+   SENAPHARM Design System 2.0 — global application refinement
+   Shared visual language for authenticated pages and standalone modules.
+   -------------------------------------------------------------------------- */
+:root {
+  --app-bg: #f1f6f5;
+  --surface: #ffffff;
+  --surface-soft: #f6faf9;
+  --surface-tint: #eaf5f2;
+  --text-primary: #172f2d;
+  --text-secondary: #536c67;
+  --text-muted: #829590;
+  --border-subtle: #dce8e4;
+  --brand-primary: #087f78;
+  --brand-hover: #066c68;
+  --brand-soft: #dff3ee;
+  --brand-blue: #3478a8;
+  --shadow-card: 0 5px 20px rgba(25, 65, 58, .055);
+  --radius-card: 14px;
+  --radius-control: 9px;
+}
+html, body {
+  font-family: "Noto Sans", "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body { background: var(--app-bg); color: var(--text-primary); }
+button, input, select, textarea { font-family: inherit; }
+::selection { background: #bce9dc; color: #123d38; }
+
+/* Sidebar and primary navigation */
+.sidebar {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbfa 100%);
+  border-right: 1px solid #dce9e4;
+  box-shadow: 5px 0 24px rgba(26, 70, 61, .035);
+}
+.sidebar-brand { padding-bottom: 24px; }
+.sidebar-brand .brand-mark {
+  background: linear-gradient(145deg, #d9f6ec, #bcebdd);
+  color: #08796d;
+  border: 1px solid #c5eade;
+  box-shadow: 0 5px 14px rgba(8, 127, 104, .12);
+}
+.sidebar-brand b { color: #183b35; font-size: 13px; letter-spacing: .25px; }
+.sidebar-brand small { color: #81958e; letter-spacing: 1.1px; }
+.facility-switch {
+  background: linear-gradient(115deg, #eff8f5, #f4f8fc);
+  border-color: #dcebe5;
+  border-radius: 11px;
+}
+.facility-icon, .avatar, .top-avatar {
+  background: linear-gradient(145deg, #d8f3e9, #dcecf8);
+  color: #087b70;
+}
+.nav-caption {
+  color: #8da19a;
+  font-size: 9px;
+  letter-spacing: 1.25px;
+  font-weight: 700;
+}
+.nav-item {
+  min-height: 42px;
+  margin: 3px 0;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #607670;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.nav-item svg { color: #80968e; stroke-width: 1.8; }
+.nav-item:hover {
+  background: #edf7f4;
+  border-color: #e1f0eb;
+  color: #08786d;
+  transform: translateX(2px);
+}
+.nav-item:hover svg { color: #087f78; }
+.nav-item.active {
+  position: relative;
+  background: linear-gradient(100deg, #dff4ee 0%, #eaf5f8 100%);
+  border-color: #cce9df;
+  color: #08776e;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 #0b9a83;
+}
+.nav-item.active svg { color: #078778; }
+.nav-new { background: #d8f1e9; color: #087b69; }
+.help-card {
+  background: linear-gradient(140deg, #e8f6f1 0%, #edf5fb 100%);
+  border-color: #d9eae4;
+}
+.help-icon { background: #d4eee5; color: #087f78; }
+.profile-row { border-color: #e3ece8; }
+.profile-info b { color: #25433b; }
+
+/* Top navigation and page hierarchy */
+.topbar {
+  background: rgba(255,255,255,.96);
+  border-bottom-color: #dfe9e5;
+  box-shadow: 0 2px 12px rgba(26, 65, 56, .025);
+  backdrop-filter: blur(12px);
+}
+.crumb { color: #7c918a; font-size: 11px; }
+.crumb b { color: #25443c; font-weight: 700; }
+.system-status { color: #58776d; }
+.page-content { color: var(--text-primary); }
+.page-heading h1 {
+  color: #1b3934;
+  font-family: "Noto Sans", "Segoe UI", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.65px;
+}
+.page-heading p, .section-head p, .panel-head p {
+  color: #748a82;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.date-label { color: #68877d; }
+
+/* Color composition: restrained teal, blue, mint and amber */
+.welcome-banner {
+  background: linear-gradient(112deg, #075f59 0%, #087f78 52%, #287f9b 100%);
+  box-shadow: 0 12px 28px rgba(8, 103, 96, .14);
+}
+.primary-action, .submit-button {
+  background: linear-gradient(105deg, #087f78 0%, #0b9b83 100%);
+  box-shadow: 0 5px 14px rgba(8, 127, 120, .17);
+}
+.primary-action:hover, .submit-button:hover {
+  background: linear-gradient(105deg, #066d68 0%, #078875 100%);
+}
+.stat-card, .panel, .cc-panel, .data-panel, .module-panel {
+  border-color: #e0eae6;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.stat-card:hover { border-color: #c9e2d8; }
+.stat-icon.mint { background: #def4e9; color: #13866b; }
+.stat-icon.blue { background: #e2effa; color: #3478a8; }
+.stat-icon.amber { background: #fff1d9; color: #b77a24; }
+.stat-icon.violet { background: #eee9fb; color: #7760b4; }
+.panel, .stat-card { background: var(--surface); }
+
+/* Consistent typography and controls across all modules */
+h1, h2, h3, h4, .page-title, .module-title {
+  font-family: "Noto Sans", "Segoe UI", Arial, sans-serif;
+  letter-spacing: -.35px;
+}
+label { color: #526b63; }
+input, select, textarea {
+  color: #243f37;
+  border-color: #d8e5df;
+}
+input::placeholder, textarea::placeholder { color: #98aaa2; opacity: 1; }
+input:focus, select:focus, textarea:focus {
+  border-color: #269b83;
+  outline: 2px solid rgba(38, 155, 131, .13);
+  outline-offset: 0;
+}
+button:focus-visible, a:focus-visible {
+  outline: 2px solid #269b83;
+  outline-offset: 2px;
+}
+table th {
+  color: #657e75;
+  font-weight: 700;
+}
+table td { color: #435e54; }
+.secondary-action, .filter-button {
+  border-color: #dce8e3;
+  background: #fff;
+  color: #5d766c;
+}
+.secondary-action:hover, .filter-button:hover {
+  background: #f0f8f5;
+  border-color: #c5e2d6;
+  color: #087b70;
+}
+.modal, [role="dialog"] {
+  font-family: "Noto Sans", "Segoe UI", Arial, sans-serif;
+}
+
+/* Standalone inventory, receipt and module surfaces */
+.inv-page, .receipt-page { background: #f1f6f5; }
+.inv-top, .receipt-top {
+  background: rgba(255,255,255,.97);
+  border-bottom-color: #dfe9e5;
+}
+.inv-wrap, .receipt-wrap { color: #1d3933; }
+.inv-head h1, .receipt-heading h1 {
+  color: #1b3934;
+  font-family: "Noto Sans", "Segoe UI", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.6px;
+}
+.inv-panel, .receipt-card, .receipt-ocr-review {
+  border-color: #dfe9e5;
+  border-radius: 13px;
+  box-shadow: var(--shadow-card);
+}
+.inv-panel th, .receipt-ocr-table th {
+  background: #f2f7f5;
+  color: #60786e;
+  font-size: 10px;
+  font-weight: 700;
+}
+.inv-panel td, .receipt-ocr-table td { color: #4d665c; }
+.inv-primary { background: linear-gradient(105deg,#087f78,#0b9b83); }
+.inv-form-grid label, .receipt-form label {
+  color: #536e64;
+  font-size: 11px;
+  font-weight: 600;
+}
+.inv-form-grid input, .inv-form-grid select,
+.receipt-form input, .receipt-form select {
+  border-color: #d8e5df;
+  border-radius: 8px;
+  background: #fff;
+  color: #243f37;
+  font-size: 13px;
+}
+.inv-hint, .receipt-hint {
+  background: #f0f7f4;
+  border-color: #deebe5;
+  color: #657e73;
+}
+.inv-modal, .receipt-modal, .receipt-dialog {
+  border: 1px solid #dce8e3;
+  border-radius: 14px;
+  box-shadow: 0 18px 54px rgba(22, 54, 45, .18);
+}
+
+/* Dark theme keeps the same richer brand accents and readable contrast */
+html[data-theme="dark"] {
+  --app-bg: #0c1515;
+  --surface: #14211f;
+  --surface-soft: #192a27;
+  --surface-tint: #1d332e;
+  --text-primary: #e6f0eb;
+  --text-secondary: #b0c4bb;
+  --text-muted: #879d93;
+  --border-subtle: #2c403a;
+  --brand-primary: #43b99e;
+  --brand-hover: #5ac9ad;
+  --brand-soft: #173b32;
+  --shadow-card: 0 8px 26px rgba(0,0,0,.16);
+}
+html[data-theme="dark"] .sidebar {
+  background: linear-gradient(180deg, #111d1b 0%, #13221f 100%);
+  border-right-color: #2a3c36;
+}
+html[data-theme="dark"] .sidebar-brand b,
+html[data-theme="dark"] .page-heading h1,
+html[data-theme="dark"] .inv-head h1,
+html[data-theme="dark"] .receipt-heading h1 { color: #e6f0eb; }
+html[data-theme="dark"] .facility-switch {
+  background: linear-gradient(110deg,#192d27,#1b2a32);
+  border-color: #31463e;
+}
+html[data-theme="dark"] .nav-item.active {
+  background: linear-gradient(100deg,#163e35,#1b3540);
+  border-color: #315a4c;
+  color: #83e0c0;
+  box-shadow: inset 3px 0 0 #43b99e;
+}
+html[data-theme="dark"] .nav-item:hover { background: #1b302a; color: #a6e6cf; }
+html[data-theme="dark"] .topbar {
+  background: rgba(17,29,26,.96);
+  border-color: #293d36;
+}
+html[data-theme="dark"] .welcome-banner {
+  background: linear-gradient(112deg,#104d48 0%,#126d66 52%,#245b70 100%);
+}
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .inv-panel,
+html[data-theme="dark"] .receipt-card {
+  background: #14211f;
+  border-color: #2c403a;
+}
+html[data-theme="dark"] .inv-page,
+html[data-theme="dark"] .receipt-page { background: #0c1515; }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #101b19;
+  border-color: #344941;
+  color: #e2eee7;
+}
+html[data-theme="dark"] .inv-panel th,
+html[data-theme="dark"] .receipt-ocr-table th { background: #1c302a; color: #c2d8cc; }
+html[data-theme="dark"] .inv-panel td,
+html[data-theme="dark"] .receipt-ocr-table td { color: #b4c8bd; }
+
+@media (max-width: 760px) {
+  .sidebar { box-shadow: 18px 0 42px rgba(15, 48, 39, .18); }
+  .page-heading h1, .inv-head h1, .receipt-heading h1 { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-item, .primary-action, .stat-card { transition: none !important; }
+}
