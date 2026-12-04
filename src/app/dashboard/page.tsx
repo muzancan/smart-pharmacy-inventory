@@ -144,18 +144,83 @@ export default function DashboardPage() {
               <div><div className="date-label"><CalendarDays /> RUANG KERJA FARMASI / MODUL</div><WordReveal as="h1" className="page-title" text={active} /><p>{info?.description || "Pusat bantuan dan informasi aplikasi."}</p></div>
               <button className="secondary-action" onClick={() => setActive("Dashboard")}><Home /> Kembali ke Dashboard</button>
             </div>
-            <section className="module-intro panel">
-              <div className="module-icon">{ModuleIcon ? <ModuleIcon /> : <Construction />}</div>
-              <div><span className="module-kicker">MODUL SENAPHARM</span><WordReveal as="h2" className="module-title" text={active} /><p>{info?.purpose || "Hubungi administrator sistem untuk mendapatkan bantuan penggunaan aplikasi."}</p></div>
-            </section>
-            {active === "Pengguna & Akses" ? <UsersAccessPanel /> : (
-            <section className="panel module-panel">
-              <div className="panel-head"><div><h3>Alur kerja modul</h3><p>Panduan tahapan sebelum modul digunakan untuk operasional.</p></div><span className="module-status">Perlu implementasi</span></div>
-              <div className="module-steps">{(info?.steps || ["Hubungi administrator sistem", "Verifikasi hak akses", "Ikuti panduan penggunaan"]).map((step, index) => <div className="module-step" key={step}><span>{index + 1}</span><b>{step}</b></div>)}</div>
-              <div className="module-notice"><Construction /><div><b>Halaman ini sudah dipisahkan dari Dashboard.</b><p>Fungsi transaksi dan pengelolaan untuk modul ini belum diaktifkan. Tidak ada data yang dibuat atau diubah pada tahap ini. Modul akan dihubungkan ke database setelah alur dan validasinya selesai diuji.</p></div></div>
-            </section>
+            {active === "Laporan" ? (
+              <div className="reports-workspace">
+                <section className="reports-hero">
+                  <div className="reports-hero-copy">
+                    <span className="reports-eyebrow"><TrendingUp /> PUSAT ANALISIS PERSEDIAAN</span>
+                    <h2>Laporan farmasi, lebih terarah.</h2>
+                    <p>Telusuri pergerakan obat dan BMHP berdasarkan transaksi yang sudah diverifikasi. Pilih jenis laporan untuk memulai saat modul pelaporan diaktifkan.</p>
+                    <div className="reports-hero-meta"><span><ShieldCheck /> Data berbasis ledger</span><span><CalendarDays /> Periode dapat ditentukan</span></div>
+                  </div>
+                  <div className="reports-hero-art" aria-hidden="true">
+                    <div className="reports-art-ring ring-one" /><div className="reports-art-ring ring-two" />
+                    <div className="reports-art-icon"><FileText /></div>
+                    <div className="reports-art-pill pill-top"><TrendingUp /> Stock movement</div>
+                    <div className="reports-art-pill pill-bottom"><Package /> Inventory insight</div>
+                  </div>
+                </section>
+
+                <div className="reports-section-heading">
+                  <div><span className="reports-section-kicker">KATALOG LAPORAN</span><h3>Pilih kebutuhan laporan</h3><p>Jenis laporan yang direncanakan untuk operasional farmasi.</p></div>
+                  <span className="reports-status"><span /> Dalam pengembangan</span>
+                </div>
+
+                <section className="reports-catalog">
+                  <article className="report-type-card report-card-teal">
+                    <div className="report-card-icon"><Package /></div><div className="report-card-body"><span className="report-card-label">PERSEDIAAN</span><h4>Ringkasan Stok</h4><p>Saldo persediaan per item dan lokasi penyimpanan.</p></div><span className="report-card-foot">Direncanakan <ChevronRight /></span>
+                  </article>
+                  <article className="report-type-card report-card-blue">
+                    <div className="report-card-icon"><ArrowLeftRight /></div><div className="report-card-body"><span className="report-card-label">PERGERAKAN</span><h4>Mutasi Stok</h4><p>Riwayat perpindahan stok antar lokasi.</p></div><span className="report-card-foot">Direncanakan <ChevronRight /></span>
+                  </article>
+                  <article className="report-type-card report-card-green">
+                    <div className="report-card-icon"><ArrowDownToLine /></div><div className="report-card-body"><span className="report-card-label">TRANSAKSI MASUK</span><h4>Laporan Penerimaan</h4><p>Rekap penerimaan berdasarkan tanggal dan sumber.</p></div><span className="report-card-foot">Direncanakan <ChevronRight /></span>
+                  </article>
+                  <article className="report-type-card report-card-amber">
+                    <div className="report-card-icon"><ArrowUpFromLine /></div><div className="report-card-body"><span className="report-card-label">TRANSAKSI KELUAR</span><h4>Laporan Pengeluaran</h4><p>Rekap pengeluaran berdasarkan item dan tujuan.</p></div><span className="report-card-foot">Direncanakan <ChevronRight /></span>
+                  </article>
+                  <article className="report-type-card report-card-violet">
+                    <div className="report-card-icon"><FileText /></div><div className="report-card-body"><span className="report-card-label">DOKUMENTASI</span><h4>Kartu Stok</h4><p>Rincian transaksi masuk, keluar, dan saldo berjalan.</p></div><span className="report-card-foot">Direncanakan <ChevronRight /></span>
+                  </article>
+                  <article className="report-type-card report-card-slate">
+                    <div className="report-card-icon"><CalendarDays /></div><div className="report-card-body"><span className="report-card-label">PENGENDALIAN</span><h4>Stok & Kedaluwarsa</h4><p>Daftar batch dan tanggal kedaluwarsa untuk peninjauan.</p></div><span className="report-card-foot">Direncanakan <ChevronRight /></span>
+                  </article>
+                </section>
+
+                <section className="reports-lower-grid">
+                  <div className="reports-process-panel">
+                    <div className="reports-panel-heading"><div><span className="reports-section-kicker">ALUR PELAPORAN</span><h3>Dari transaksi ke laporan</h3></div><span className="reports-process-badge">4 tahap</span></div>
+                    <div className="reports-process-steps">
+                      <div><span>01</span><b>Pilih laporan</b><small>Tentukan jenis informasi yang dibutuhkan.</small></div>
+                      <div><span>02</span><b>Atur cakupan</b><small>Tentukan lokasi penyimpanan dan periode.</small></div>
+                      <div><span>03</span><b>Verifikasi</b><small>Tinjau rincian dan cocokkan dengan kartu stok.</small></div>
+                      <div><span>04</span><b>Ekspor</b><small>Unduh setelah data dan filter tervalidasi.</small></div>
+                    </div>
+                  </div>
+                  <aside className="reports-integrity-panel">
+                    <div className="reports-integrity-icon"><ShieldCheck /></div><span className="reports-section-kicker">INTEGRITAS DATA</span><h3>Angka harus dapat ditelusuri.</h3>
+                    <p>Ringkasan laporan akan mengambil data dari transaksi yang sudah tercatat. Pemeriksaan detail tetap mengacu pada kartu stok dan riwayat transaksi.</p>
+                    <div className="reports-integrity-note"><LockKeyhole /> Tidak mengubah saldo persediaan</div>
+                  </aside>
+                </section>
+                <div className="reports-coming-soon"><Construction /><div><b>Fitur laporan belum diaktifkan.</b><p>Katalog ini merupakan rancangan antarmuka. Filter, pengambilan data, pratinjau, dan ekspor akan dihubungkan setelah query serta validasi laporan selesai diuji.</p></div></div>
+              </div>
+            ) : (
+              <>
+                <section className="module-intro panel">
+                  <div className="module-icon">{ModuleIcon ? <ModuleIcon /> : <Construction />}</div>
+                  <div><span className="module-kicker">MODUL SENAPHARM</span><WordReveal as="h2" className="module-title" text={active} /><p>{info?.purpose || "Hubungi administrator sistem untuk mendapatkan bantuan penggunaan aplikasi."}</p></div>
+                </section>
+                {active === "Pengguna & Akses" ? <UsersAccessPanel /> : (
+                <section className="panel module-panel">
+                  <div className="panel-head"><div><h3>Alur kerja modul</h3><p>Panduan tahapan sebelum modul digunakan untuk operasional.</p></div><span className="module-status">Perlu implementasi</span></div>
+                  <div className="module-steps">{(info?.steps || ["Hubungi administrator sistem", "Verifikasi hak akses", "Ikuti panduan penggunaan"]).map((step, index) => <div className="module-step" key={step}><span>{index + 1}</span><b>{step}</b></div>)}</div>
+                  <div className="module-notice"><Construction /><div><b>Halaman ini sudah dipisahkan dari Dashboard.</b><p>Fungsi transaksi dan pengelolaan untuk modul ini belum diaktifkan. Tidak ada data yang dibuat atau diubah pada tahap ini. Modul akan dihubungkan ke database setelah alur dan validasinya selesai diuji.</p></div></div>
+                </section>
+                )}
+                <div className="module-shortcuts"><button onClick={() => navigate("Data Obat & BMHP")}><Package /> Buka Master Obat & BMHP <ChevronRight /></button><button onClick={() => navigate("Lokasi Penyimpanan")}><Warehouse /> Lihat Lokasi Penyimpanan <ChevronRight /></button><button onClick={() => navigate("Pengguna & Akses")}><LockKeyhole /> Periksa Pengguna & Akses <ChevronRight /></button></div>
+              </>
             )}
-            <div className="module-shortcuts"><button onClick={() => navigate("Data Obat & BMHP")}><Package /> Buka Master Obat & BMHP <ChevronRight /></button><button onClick={() => navigate("Lokasi Penyimpanan")}><Warehouse /> Lihat Lokasi Penyimpanan <ChevronRight /></button><button onClick={() => navigate("Pengguna & Akses")}><LockKeyhole /> Periksa Pengguna & Akses <ChevronRight /></button></div>
           </div>
         )}
       </main>
