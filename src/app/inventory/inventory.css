@@ -230,3 +230,69 @@
 .inv-pagination-controls button:disabled{opacity:.35;cursor:not-allowed}
 .inv-pagination-controls strong{min-width:42px;text-align:center;color:#345447;font-size:11px;font-variant-numeric:tabular-nums}
 @media(max-width:680px){.inv-pagination{align-items:flex-start;flex-direction:column;padding:12px!important}.inv-pagination-controls{width:100%;justify-content:flex-end}}
+
+/* Modern responsive item editor */
+.inv-overlay{padding:clamp(10px,2.5vw,30px);backdrop-filter:blur(7px);background:rgba(13,34,28,.58)}
+.inv-modal{width:min(1080px,96vw);max-height:min(92dvh,980px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(225,237,230,.9);box-shadow:0 28px 90px rgba(12,39,29,.24);border-radius:20px}
+.inv-modal>header{position:sticky;top:0;z-index:3;flex:none;padding:20px 28px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid #eaf0ec}
+.inv-modal>header>div{display:flex;flex-direction:column;gap:5px}
+.inv-modal header small{font-size:10px;letter-spacing:1.6px}
+.inv-modal h2{font-size:21px;letter-spacing:-.45px}
+.inv-modal>header button{width:36px;height:36px;display:grid;place-items:center;border:1px solid #e5eee8;background:#f7faf8;color:#527064;border-radius:10px;cursor:pointer}
+.inv-modal form{min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px 28px 0;scrollbar-width:thin;scrollbar-color:#cbdcd2 transparent}
+.inv-form-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px}
+.inv-form-grid label{min-width:0;gap:7px;color:#536f62;font-size:11px;font-weight:700;letter-spacing:.05px}
+.inv-form-grid input,.inv-form-grid select{height:43px;min-width:0;width:100%;padding:0 12px;border:1px solid #dce8e1;border-radius:10px;background:#fbfdfc;color:#213d32;font-size:12px;transition:border-color .18s,box-shadow .18s,background .18s}
+.inv-form-grid input:hover,.inv-form-grid select:hover{border-color:#b7d5c5}
+.inv-form-grid input:focus,.inv-form-grid select:focus{outline:0;border-color:#0b9a79;background:#fff;box-shadow:0 0 0 3px rgba(11,154,121,.12)}
+.inv-form-grid input::placeholder{color:#a1b1a9}
+.inv-form-grid label:nth-child(16){grid-column:1/-1;padding:15px 16px;border:1px solid #e1eee6;border-radius:14px;background:linear-gradient(135deg,#f8fcf9,#f2f8f4)}
+.inv-form-grid label:nth-child(16)>.inv-code-field{max-width:680px}
+.inv-code-field{gap:8px}
+.inv-code-field button{width:43px;height:43px;border-radius:10px;transition:background .18s,border-color .18s}
+.inv-code-field button:hover{background:#e3f5eb;border-color:#a8d9bf}
+.inv-barcode-card{display:grid;grid-template-columns:minmax(180px,240px) 1fr;align-items:center;column-gap:18px;row-gap:7px;width:min(100%,560px);margin-top:12px;padding:12px 14px;background:#fff;border-color:#dcebe2;border-radius:12px}
+.inv-barcode-preview{grid-row:span 2;width:100%;max-width:240px}
+.inv-barcode-card>small{align-self:end;font-size:11px!important}
+.inv-barcode-actions{align-self:start;gap:16px}
+.inv-barcode-card button{font-size:11px}
+.inv-barcode-help{display:block;max-width:720px;margin-top:8px;font-size:10px!important}
+.inv-ai-tools{margin:16px 0;gap:12px}
+.inv-ai-tools button{min-height:40px;border-radius:10px;padding:10px 14px;font-size:11px}
+.inv-ai-tools span{font-size:11px;line-height:1.5}
+.inv-scanner{padding:14px;border:1px solid #274c3e;border-radius:14px}
+.inv-hint{margin:14px 0 18px;padding:13px 15px;border:1px solid #e5eee8;border-radius:11px;line-height:1.6;font-size:11px}
+.inv-modal form>.inv-error{margin:12px 0}
+.inv-modal form footer{position:sticky;bottom:0;z-index:2;flex:none;margin:0 -28px;padding:14px 28px max(14px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid #eaf0ec;box-shadow:0 -8px 20px rgba(27,57,43,.04)}
+.inv-modal form footer>button{min-height:42px;border-radius:10px;padding:10px 18px;font-size:12px;font-weight:700;cursor:pointer}
+.inv-modal form footer>button:first-child{border-color:#dfe9e3;color:#60766b}
+.inv-modal form footer .inv-primary{min-width:150px}
+.inv-modal form footer .inv-primary:disabled{opacity:.65;cursor:wait}
+@media(max-width:900px){
+ .inv-modal{width:min(760px,96vw)}
+ .inv-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .inv-form-grid label:nth-child(16){grid-column:1/-1}
+}
+@media(max-width:600px){
+ .inv-overlay{padding:0;place-items:end center}
+ .inv-modal{width:100%;max-height:96dvh;max-height:96vh;border-radius:20px 20px 0 0;border-bottom:0}
+ .inv-modal>header{padding:16px 18px}
+ .inv-modal h2{font-size:19px}
+ .inv-modal form{padding:16px 18px 0}
+ .inv-form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .inv-form-grid label:nth-child(16){grid-column:auto;padding:12px}
+ .inv-form-grid input,.inv-form-grid select{height:44px;font-size:13px}
+ .inv-code-field button{width:44px;height:44px}
+ .inv-barcode-card{grid-template-columns:minmax(0,1fr);width:100%;gap:7px}
+ .inv-barcode-preview{grid-row:auto;width:min(100%,250px)}
+ .inv-modal form footer{margin:0 -18px;padding:12px 18px max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.4fr}
+ .inv-modal form footer>button{width:100%;min-height:44px}
+ .inv-modal form footer .inv-primary{min-width:0}
+ .inv-ai-tools{align-items:stretch;flex-direction:column}
+ .inv-ai-tools button{justify-content:center;width:100%}
+ .inv-hint{font-size:10px;margin:12px 0 15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .inv-modal{animation:invModalIn .2s ease-out}
+ @keyframes invModalIn{from{opacity:.75;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+}
