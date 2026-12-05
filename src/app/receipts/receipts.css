@@ -141,4 +141,5 @@
 @media(max-width:760px){.receipt-manual-modal-backdrop{padding:12px}.receipt-manual-modal{max-height:92dvh;padding:18px;border-radius:18px}.receipt-manual-modal footer{bottom:-18px}}
 @media(max-width:520px){.receipt-manual-modal-grid{grid-template-columns:1fr}.receipt-manual-modal footer{flex-direction:column-reverse}.receipt-manual-modal footer button{width:100%}}
 :root[data-theme=dark] .receipt-manual-modal{background:var(--rp-card);color:var(--rp-text)}
-\n@media(max-width:560px){.receipt-ocr-table{min-width:0;table-layout:fixed}.receipt-manual-modal-backdrop{align-items:center}.receipt-manual-modal{width:100%}}
+
+@media(max-width:560px){.receipt-ocr-table{min-width:0;table-layout:fixed}.receipt-manual-modal-backdrop{align-items:center}.receipt-manual-modal{width:100%}}
